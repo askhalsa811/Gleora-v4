@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniForge — Tool Documentation Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #0a0c10;
+    --surface: #111318;
+    --card:    #161a22;
+    --border:  #1e2535;
+    --border2: #28334a;
+
+    --blue:   #3b82f6;
+    --purple: #a855f7;
+    --green:  #22c55e;
+    --amber:  #f59e0b;
+    --red:    #ef4444;
+    --cyan:   #06b6d4;
+    --pink:   #ec4899;
+
+    --text:   #e2e8f0;
+    --dim:    #64748b;
+    --dimmer: #334155;
+
+    --good:   rgba(34,197,94,0.1);
+    --warn:   rgba(245,158,11,0.1);
+    --bad:    rgba(239,68,68,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 48px 64px 36px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,12,16,0.97);
+    backdrop-filter: blur(8px);
+  }
+  .header-bar {
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px; font-weight: 700;
+    color: var(--text);
+  }
+  .logo span { color: var(--blue); }
+
+  /* ── TOC ── */
+  .toc {
+    display: flex; gap: 8px; flex-wrap: wrap; padding-top: 16px;
+  }
+  .toc-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    text-decoration: none;
+    padding: 5px 12px;
+    border: 1px solid var(--border2);
+    color: var(--dim);
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+  .toc-link:hover { color: var(--text); border-color: var(--blue); }
+
+  /* ── MAIN ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 48px 40px 100px; }
+
+  /* ── TOOL CARD ── */
+  .tool-card {
+    border: 1px solid var(--border);
+    border-top: 3px solid;
+    background: var(--card);
+    margin-bottom: 40px;
+    scroll-margin-top: 100px;
+  }
+
+  .tool-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+
+  .tool-title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+  .tool-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    color: var(--dim); min-width: 28px;
+  }
+
+  .tool-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px; font-weight: 700;
+    color: var(--text);
+  }
+
+  .tool-category {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600; letter-spacing: 2px;
+    padding: 3px 10px; border-radius: 2px; border: 1px solid;
+  }
+
+  .tool-desc { font-size: 13px; color: var(--dim); max-width: 500px; line-height: 1.7; }
+
+  .tool-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .doc-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    text-decoration: none; padding: 5px 12px;
+    border: 1px solid var(--border2); color: var(--dim);
+    border-radius: 2px; transition: all 0.2s;
+  }
+  .doc-link:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* ── BODY PANELS ── */
+  .tool-body { display: grid; grid-template-columns: 1fr 1fr; }
+  .tool-body.three-col { grid-template-columns: 1fr 1fr 1fr; }
+  .tool-body.four-col  { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .panel {
+    padding: 20px 24px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .panel:last-child { border-right: none; }
+
+  .panel-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; font-weight: 700; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--dim);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* Tags in panels */
+  .tag-list { display: flex; flex-direction: column; gap: 7px; }
+  .tag-row {
+    display: flex; align-items: baseline; gap: 10px;
+    font-size: 12px; line-height: 1.5;
+  }
+  .tag-icon { font-size: 13px; flex-shrink: 0; width: 18px; }
+  .tag-good { color: var(--green); }
+  .tag-warn { color: var(--amber); }
+  .tag-bad  { color: var(--red);   }
+  .tag-info { color: var(--cyan);  }
+
+  /* Code block */
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; line-height: 1.7;
+    color: #94a3b8; overflow-x: auto;
+    margin-top: 4px;
+    white-space: pre;
+  }
+  .kw  { color: var(--blue);   }
+  .str { color: var(--green);  }
+  .cm  { color: var(--dimmer); font-style: italic; }
+  .fn  { color: var(--amber);  }
+  .num { color: var(--purple); }
+
+  /* Model comparison table */
+  .model-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .model-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--dim);
+    text-align: left; padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .model-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .model-table tr:last-child td { border-bottom: none; }
+  .model-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .td-name { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text); font-weight: 600; }
+  .td-cost { color: var(--amber); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .td-good { color: var(--green); font-size: 11px; }
+  .td-bad  { color: var(--red);   font-size: 11px; }
+  .td-dim  { color: var(--dim);   font-size: 11px; }
+
+  /* Recommendation box */
+  .rec-box {
+    margin: 0;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 12px; line-height: 1.7; color: var(--dim);
+  }
+  .rec-box strong { color: var(--text); }
+  .rec-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* Full-width panel */
+  .panel-full {
+    padding: 20px 24px;
+    border-top: 1px solid var(--border);
+    grid-column: 1 / -1;
+  }
+
+  /* Colour helpers */
+  .c-blue   { color: var(--blue);   border-color: var(--blue);   }
+  .c-purple { color: var(--purple); border-color: var(--purple); }
+  .c-green  { color: var(--green);  border-color: var(--green);  }
+  .c-amber  { color: var(--amber);  border-color: var(--amber);  }
+  .c-red    { color: var(--red);    border-color: var(--red);    }
+  .c-cyan   { color: var(--cyan);   border-color: var(--cyan);   }
+  .c-pink   { color: var(--pink);   border-color: var(--pink);   }
+
+  .bg-blue   { background: rgba(59,130,246,0.06);  }
+  .bg-purple { background: rgba(168,85,247,0.06);  }
+  .bg-green  { background: rgba(34,197,94,0.06);   }
+  .bg-amber  { background: rgba(245,158,11,0.06);  }
+  .bg-cyan   { background: rgba(6,182,212,0.06);   }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); }
+
+  @media (max-width: 800px) {
+    .main { padding: 24px 16px 60px; }
+    header { padding: 24px 16px 16px; }
+    .tool-body,
+    .tool-body.three-col,
+    .tool-body.four-col { grid-template-columns: 1fr; }
+    .panel { border-right: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-bar">
+    <div class="logo">Mini<span>Forge</span> — Tool Docs</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);">Every API · Limits · Code · Recommendation</div>
+  </div>
+  <nav class="toc">
+    <a class="toc-link" href="#gemini">Gemini</a>
+    <a class="toc-link" href="#meshy">Meshy</a>
+    <a class="toc-link" href="#threejs">Three.js</a>
+    <a class="toc-link" href="#bvh">three-mesh-bvh</a>
+    <a class="toc-link" href="#manifold">Manifold</a>
+    <a class="toc-link" href="#sharp">sharp</a>
+    <a class="toc-link" href="#gltftransform">gltf-transform</a>
+    <a class="toc-link" href="#mixamo">Mixamo</a>
+    <a class="toc-link" href="#cloudflare">Cloudflare R2</a>
+    <a class="toc-link" href="#supabase">Supabase</a>
+    <a class="toc-link" href="#stripe">Stripe</a>
+    <a class="toc-link" href="#jlcpcb">JLCPCB</a>
+    <a class="toc-link" href="#resend">Resend</a>
+    <a class="toc-link" href="#openai-embed">OpenAI Embed</a>
+  </nav>
+</header>
+
+<div class="main">
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 1. GOOGLE GEMINI -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-blue bg-blue" id="gemini">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">01</span>
+        <span class="tool-name">Google Gemini API</span>
+        <span class="tool-category c-blue">IMAGE GENERATION · INPAINTING</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">Generates 2D concept art from text or image input. Also used for zone inpainting (edit one body region) and auto-tagging parts. The primary creative AI in the pipeline.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://ai.google.dev/gemini-api/docs" target="_blank">→ Main Docs</a>
+      <a class="doc-link" href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank">→ Pricing</a>
+      <a class="doc-link" href="https://ai.google.dev/gemini-api/docs/rate-limits" target="_blank">→ Rate Limits</a>
+      <a class="doc-link" href="https://ai.google.dev/gemini-api/docs/models" target="_blank">→ Models</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">How to Use in Project</div>
+      <div class="code-block"><span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(
+  <span class="str">`https://generativelanguage.googleapis.com</span>
+<span class="str">   /v1beta/models/gemini-2.5-flash-preview</span>
+<span class="str">   -04-17:generateContent?key=${KEY}`</span>,
+  {
+    method: <span class="str">'POST'</span>,
+    body: <span class="fn">JSON.stringify</span>({
+      contents: [{
+        parts: [{ text: <span class="str">"fantasy dark elf rogue..."</span> }]
+      }],
+      generationConfig: {
+        responseModalities: [<span class="str">'TEXT'</span>, <span class="str">'IMAGE'</span>]
+      }
+    })
+  }
+);
+<span class="kw">const</span> data = <span class="kw">await</span> res.<span class="fn">json</span>();
+<span class="kw">const</span> img = data.candidates[<span class="num">0</span>]
+  .content.parts.<span class="fn">find</span>(p => p.inlineData);
+<span class="kw">const</span> base64 = img.inlineData.data;
+<span class="cm">// use as data URI for Meshy</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Model Comparison</div>
+      <table class="model-table">
+        <tr><th>Model</th><th>Cost/img</th><th>Best For</th><th>Tier</th></tr>
+        <tr>
+          <td class="td-name">gemini-2.5-flash<br><span style="font-size:10px;color:var(--dim);">-preview-04-17</span></td>
+          <td class="td-cost">$0.039</td>
+          <td class="td-good">Production, fast, stable</td>
+          <td><span style="color:var(--green);font-size:11px;">✓ USE THIS</span></td>
+        </tr>
+        <tr>
+          <td class="td-name">imagen-4.0-fast</td>
+          <td class="td-cost">$0.02</td>
+          <td class="td-good">Cheapest, high volume</td>
+          <td><span style="color:var(--amber);font-size:11px;">Budget alt</span></td>
+        </tr>
+        <tr>
+          <td class="td-name">imagen-4.0-generate</td>
+          <td class="td-cost">$0.04</td>
+          <td class="td-good">Highest quality images</td>
+          <td><span style="color:var(--amber);font-size:11px;">Premium</span></td>
+        </tr>
+        <tr>
+          <td class="td-name">gemini-2.0-flash</td>
+          <td class="td-cost">$0.039</td>
+          <td class="td-bad">⚠ Deprecated Jun 2026</td>
+          <td><span style="color:var(--red);font-size:11px;">Avoid</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Understands complex D&D character prompts naturally</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Can accept image input + text for reference-guided generation</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Same API handles both generation AND inpainting</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>No NSFW generation needed — safe for miniature use</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Consistent style across 4 views with same prompt</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Paid tier: 500 RPM for Flash Image, scales easily</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Limitations ⚠</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Free tier slashed Dec 2025 — only 20 API req/day free now</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>No guarantee of 4-view consistency — Gemini may change details</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Inpainting blending can look unnatural at mask edges</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Rate limits apply per project, not per key</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Preview models: more restrictive limits, may change</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Output images consume tokens — budget per 1290 tokens/image</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> Use <code>gemini-2.5-flash-preview-04-17</code> at $0.039/image for all concept generation. It understands character prompts better than Imagen and handles image+text input for reference uploads. Always link a billing account immediately — free tier is now 20 req/day which won't survive a single test session. For inpainting the body zone edits, this same model handles it, saving you from integrating a second provider.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 2. MESHY AI -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-purple bg-purple" id="meshy">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">02</span>
+        <span class="tool-name">Meshy AI API</span>
+        <span class="tool-category c-purple">3D GENERATION · RIGGING · RETEXTURE</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">Converts 2D images or text prompts into 3D GLB models with PBR textures. Also auto-rigs characters and retextures existing models. The 3D generation backbone of the entire platform.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://docs.meshy.ai/en/api/image-to-3d" target="_blank">→ Image-to-3D</a>
+      <a class="doc-link" href="https://docs.meshy.ai/en/api/text-to-3d" target="_blank">→ Text-to-3D</a>
+      <a class="doc-link" href="https://docs.meshy.ai/en/api/retexture" target="_blank">→ Retexture</a>
+      <a class="doc-link" href="https://docs.meshy.ai/en/api/rate-limits" target="_blank">→ Rate Limits</a>
+      <a class="doc-link" href="https://docs.meshy.ai/en/api/changelog" target="_blank">→ Changelog</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Image-to-3D Code</div>
+      <div class="code-block"><span class="cm">// Step 1: Submit task</span>
+<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(
+  <span class="str">'https://api.meshy.ai/openapi/v1/image-to-3d'</span>,
+  {
+    method: <span class="str">'POST'</span>,
+    headers: {
+      <span class="str">'Authorization'</span>: <span class="str">`Bearer ${MESHY_KEY}`</span>
+    },
+    body: <span class="fn">JSON.stringify</span>({
+      image_url: <span class="str">`data:image/png;base64,${b64}`</span>,
+      enable_pbr: <span class="kw">true</span>,
+      should_remesh: <span class="kw">true</span>,
+      pose_mode: <span class="str">'t-pose'</span>,
+      ai_model: <span class="str">'meshy-6'</span>
+    })
+  }
+);
+<span class="kw">const</span> { result: taskId } = <span class="kw">await</span> res.<span class="fn">json</span>();
+
+<span class="cm">// Step 2: Poll every 4s</span>
+<span class="kw">while</span>(<span class="kw">true</span>) {
+  <span class="kw">await</span> <span class="fn">sleep</span>(<span class="num">4000</span>);
+  <span class="kw">const</span> poll = <span class="kw">await</span> <span class="fn">fetch</span>(
+    <span class="str">`https://api.meshy.ai/openapi/v1/image-to-3d/${taskId}`</span>,
+    { headers: { <span class="str">'Authorization'</span>: <span class="str">`Bearer ${MESHY_KEY}`</span> } }
+  );
+  <span class="kw">const</span> data = <span class="kw">await</span> poll.<span class="fn">json</span>();
+  <span class="kw">if</span> (data.status === <span class="str">'SUCCEEDED'</span>)
+    <span class="kw">return</span> data.model_urls.glb;
+  <span class="kw">if</span> (data.status === <span class="str">'FAILED'</span>)
+    <span class="kw">throw new</span> <span class="fn">Error</span>(data.task_error?.message);
+}</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Model Tiers</div>
+      <table class="model-table">
+        <tr><th>Model</th><th>Credits</th><th>Quality</th><th>Use</th></tr>
+        <tr>
+          <td class="td-name">meshy-6 (latest)</td>
+          <td class="td-cost">10cr preview<br><span style="color:var(--dim);">~$0.20</span></td>
+          <td class="td-good">Best mesh + texture quality</td>
+          <td><span style="color:var(--green);font-size:11px;">✓ USE THIS</span></td>
+        </tr>
+        <tr>
+          <td class="td-name">meshy-5</td>
+          <td class="td-cost">10cr<br><span style="color:var(--dim);">~$0.20</span></td>
+          <td class="td-good">Stable, consistent</td>
+          <td><span style="color:var(--amber);font-size:11px;">Good fallback</span></td>
+        </tr>
+        <tr>
+          <td class="td-name">Refine mode</td>
+          <td class="td-cost">20cr<br><span style="color:var(--dim);">~$0.80</span></td>
+          <td class="td-good">Highest detail output</td>
+          <td><span style="color:var(--amber);font-size:11px;">Premium option</span></td>
+        </tr>
+        <tr>
+          <td class="td-name">Rigging</td>
+          <td class="td-cost">~5cr<br><span style="color:var(--dim);">~$0.10</span></td>
+          <td class="td-dim">Humanoid skeleton</td>
+          <td><span style="color:var(--cyan);font-size:11px;">Required</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Best-in-class image-to-3D for character generation</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Built-in rigging API — saves integrating Mixamo for base chars</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>PBR textures (diffuse, roughness, metallic, normal) included</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>T-pose parameter makes rigging output consistent</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Retexture API changes material without regenerating mesh</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>SSE streaming for real-time progress updates</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Test API key available — free testing without credits</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Limitations ⚠</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span><strong>Assets expire in 3 days</strong> — download to R2 immediately</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Rigging fails silently on non-humanoid shapes or complex meshes</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Bone positions vary between characters — use bone parenting not skinning</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Pro plan required for API access — no free tier as of Mar 2025</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Rate limits per account, shared across all API keys</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>art_style parameter deprecated in meshy-6 — remove from code</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Prompt max 600 chars for retexture, text_style_prompt</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Critical warning:</strong> The 3-day asset expiry is the #1 thing that will break your platform if ignored. The moment a Meshy task reaches SUCCEEDED status, your server must immediately download the GLB and upload it to Cloudflare R2. Never store Meshy URLs in the database — always store your own R2 URLs. Use <code>ai_model: 'meshy-6'</code> (or <code>'latest'</code>) with <code>pose_mode: 't-pose'</code> for all character generation. The 50% discount on Meshy-6 preview (10 credits) was running until Sep 2025 — verify current credit cost before budgeting.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 3. THREE.JS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-cyan bg-cyan" id="threejs">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">03</span>
+        <span class="tool-name">Three.js</span>
+        <span class="tool-category c-cyan">LIVE 3D RENDERING · BROWSER · FREE</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">WebGL 3D rendering engine. Loads and displays GLB models, handles camera, lighting, animations, bone parenting for instant part swaps, raycasting, and STL export. Runs entirely in the browser — zero server cost.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://threejs.org/docs/" target="_blank">→ Main Docs</a>
+      <a class="doc-link" href="https://threejs.org/docs/#examples/en/loaders/GLTFLoader" target="_blank">→ GLTFLoader</a>
+      <a class="doc-link" href="https://threejs.org/docs/#examples/en/controls/OrbitControls" target="_blank">→ OrbitControls</a>
+    </div>
+  </div>
+
+  <div class="tool-body three-col">
+    <div class="panel">
+      <div class="panel-title">Scene Setup</div>
+      <div class="code-block"><span class="kw">import</span> * <span class="kw">as</span> THREE <span class="kw">from</span> <span class="str">'three'</span>;
+<span class="kw">import</span> { GLTFLoader } <span class="kw">from</span>
+  <span class="str">'three/addons/loaders/GLTFLoader.js'</span>;
+<span class="kw">import</span> { OrbitControls } <span class="kw">from</span>
+  <span class="str">'three/addons/controls/OrbitControls.js'</span>;
+
+<span class="kw">const</span> scene    = <span class="kw">new</span> THREE.<span class="fn">Scene</span>();
+<span class="kw">const</span> camera   = <span class="kw">new</span> THREE.<span class="fn">PerspectiveCamera</span>(<span class="num">45</span>, w/h, <span class="num">0.1</span>, <span class="num">100</span>);
+<span class="kw">const</span> renderer = <span class="kw">new</span> THREE.<span class="fn">WebGLRenderer</span>({ antialias: <span class="kw">true</span> });
+<span class="kw">const</span> controls = <span class="kw">new</span> <span class="fn">OrbitControls</span>(camera, renderer.domElement);
+controls.enableDamping = <span class="kw">true</span>;
+controls.dampingFactor = <span class="num">0.05</span>;</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Bone Parenting (Instant Swap)</div>
+      <div class="code-block"><span class="cm">// Load character GLB</span>
+<span class="kw">const</span> loader = <span class="kw">new</span> <span class="fn">GLTFLoader</span>();
+<span class="kw">const</span> gltf = <span class="kw">await</span> loader.<span class="fn">loadAsync</span>(url);
+scene.<span class="fn">add</span>(gltf.scene);
+
+<span class="cm">// Get the skeleton</span>
+<span class="kw">let</span> skeleton;
+gltf.scene.<span class="fn">traverse</span>(obj => {
+  <span class="kw">if</span> (obj.isSkinnedMesh)
+    skeleton = obj.skeleton;
+});
+
+<span class="cm">// Swap weapon — 16ms total</span>
+<span class="kw">async function</span> <span class="fn">swapWeapon</span>(glbUrl) {
+  <span class="kw">const</span> part = <span class="kw">await</span> loader.<span class="fn">loadAsync</span>(glbUrl);
+  <span class="kw">const</span> hand = skeleton.<span class="fn">getBoneByName</span>(
+    <span class="str">'mixamorigRightHand'</span>
+  ) || skeleton.<span class="fn">getBoneByName</span>(<span class="str">'RightHand'</span>);
+  <span class="cm">// remove old, add new</span>
+  hand.children.<span class="fn">forEach</span>(c => hand.<span class="fn">remove</span>(c));
+  hand.<span class="fn">add</span>(part.scene);
+}</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limits</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>100% free, MIT license, no API cost ever</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>60fps WebGL — professional quality rendering</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Bone parenting = instant 16ms swaps, zero server</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>GLTFLoader handles Draco compression natively</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>STLExporter built in for print export</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Requires WebGL 2 — not supported in very old browsers</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Large GLB files (10MB+) can slow mobile devices</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Memory management is manual — dispose() textures/geometries</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Must use your own camera, not the GLB camera for OrbitControls</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> Three.js is the correct and only sensible choice here. The alternatives (Babylon.js, PlayCanvas) are heavier and add complexity without benefit for this use case. Always use <code>enableDamping: true</code> on OrbitControls for that smooth professional feel. Use DracoLoader alongside GLTFLoader to compress parts GLBs — cuts file sizes by 60-80%, critical for mobile. Always call <code>renderer.dispose()</code> when a user navigates away to prevent memory leaks.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 4. three-mesh-bvh -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-cyan bg-cyan" id="bvh">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">04</span>
+        <span class="tool-name">three-mesh-bvh</span>
+        <span class="tool-category c-cyan">RAYCASTING · CLICK DETECTION · FREE</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">Accelerates Three.js raycasting 10-100x using a Bounding Volume Hierarchy tree. Used to detect which body zone the user clicked on the 3D character — head, torso, arms, etc.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://github.com/gkjohnson/three-mesh-bvh" target="_blank">→ GitHub</a>
+      <a class="doc-link" href="https://www.npmjs.com/package/three-mesh-bvh" target="_blank">→ NPM</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Setup &amp; Usage</div>
+      <div class="code-block"><span class="kw">import</span> { acceleratedRaycast,
+         computeBoundsTree,
+         disposeBoundsTree } <span class="kw">from</span> <span class="str">'three-mesh-bvh'</span>;
+
+<span class="cm">// Patch Three.js once at startup</span>
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
+THREE.BufferGeometry.prototype.computeBoundsTree
+  = computeBoundsTree;
+THREE.BufferGeometry.prototype.disposeBoundsTree
+  = disposeBoundsTree;
+
+<span class="cm">// After loading a mesh, build BVH tree</span>
+mesh.geometry.<span class="fn">computeBoundsTree</span>();
+
+<span class="cm">// Click handler — detects body zone</span>
+<span class="kw">const</span> raycaster = <span class="kw">new</span> THREE.<span class="fn">Raycaster</span>();
+<span class="kw">function</span> <span class="fn">onClick</span>(event) {
+  raycaster.<span class="fn">setFromCamera</span>(mouse, camera);
+  <span class="kw">const</span> hits = raycaster.<span class="fn">intersectObject</span>(mesh);
+  <span class="kw">if</span> (hits.length > <span class="num">0</span>) {
+    <span class="kw">const</span> bone = <span class="fn">getNearestBone</span>(hits[<span class="num">0</span>].point);
+    <span class="fn">openEditPanel</span>(bone);
+  }
+}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Free, MIT license, zero cost forever</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Makes raycasting on complex 30k+ polygon characters usable</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Same library used for thickness scanning during pre-print</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Drop-in — patches Three.js prototypes with two lines</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>BVH tree must be rebuilt after any mesh deformation</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Build time adds ~50ms per mesh on first load (one-time)</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Must call disposeBoundsTree() when disposing mesh</div>
+      </div>
+    </div>
+  </div>
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> Non-negotiable. Without BVH, clicking on a 30k-polygon character takes 50-100ms per frame — completely unusable. With BVH it's under 1ms. Install it, patch the prototypes at app startup, call <code>computeBoundsTree()</code> after every GLB loads, and forget about it. It also doubles as your wall-thickness ray scanner in the pre-print pipeline — so one library serves two completely different purposes.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 5. MANIFOLD -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-green bg-green" id="manifold">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">05</span>
+        <span class="tool-name">Manifold (manifold-3d)</span>
+        <span class="tool-category c-green">MESH REPAIR · BASE GENERATION · FREE</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">Geometry library for watertight mesh validation, boolean operations (union/subtract), and constructive solid geometry. Used to add the DnD base, thicken thin walls, and repair holes before sending to JLCPCB.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://github.com/elalish/manifold" target="_blank">→ GitHub</a>
+      <a class="doc-link" href="https://www.npmjs.com/package/manifold-3d" target="_blank">→ NPM</a>
+      <a class="doc-link" href="https://manifoldcad.org/docs/jsuser/" target="_blank">→ JS/WASM Guide</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Adding a DnD Base</div>
+      <div class="code-block"><span class="kw">import</span> Module <span class="kw">from</span> <span class="str">'manifold-3d'</span>;
+<span class="kw">const</span> wasm = <span class="kw">await</span> <span class="fn">Module</span>();
+<span class="kw">const</span> { Manifold } = wasm;
+
+<span class="cm">// Create base cylinder (25mm round, 3mm tall)</span>
+<span class="kw">const</span> base = Manifold.<span class="fn">cylinder</span>(
+  <span class="num">3</span>,    <span class="cm">// height mm</span>
+  <span class="num">12.5</span>, <span class="cm">// radius (25mm diameter)</span>
+  <span class="num">12.5</span>, <span class="cm">// same radius = cylinder</span>
+  <span class="num">64</span>    <span class="cm">// smooth circle segments</span>
+);
+
+<span class="cm">// Load character as Manifold mesh</span>
+<span class="kw">const</span> char = Manifold.<span class="fn">ofMesh</span>(characterMeshData);
+
+<span class="cm">// Position base under character feet</span>
+<span class="kw">const</span> baseAtFeet = base.<span class="fn">translate</span>([<span class="num">0</span>, <span class="num">0</span>, floorZ - <span class="num">3</span>]);
+
+<span class="cm">// Boolean union — merge into one solid</span>
+<span class="kw">const</span> combined = Manifold.<span class="fn">union</span>(char, baseAtFeet);
+
+<span class="cm">⚠ Must manually delete() WASM objects!</span>
+base.<span class="fn">delete</span>();
+char.<span class="fn">delete</span>();</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>First-ever guaranteed-manifold Boolean algorithm</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Available as WASM — runs in Node.js or browser</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Boolean union for base attachment is rock-solid</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Cylinder/sphere constructors built-in for base generation</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Completely free and open source</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>WASM = no automatic GC — must manually call delete() on every object</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>WASM build is serial-only — no parallelism</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Requires manifold mesh input — broken input = error, not graceful fail</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Floating-point drift: work in integers × 1000, use Math.round()</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Avoid saving to STL — use 3MF for lossless roundtrip</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Critical note:</strong> The biggest gotcha with Manifold WASM is memory management. Unlike JS, WASM objects don't get garbage collected — every Manifold object you create must be manually <code>.delete()</code>'d when done, or you'll leak memory on every print job. Wrap all Manifold operations in a try/finally block. Also: their own docs say to avoid STL — use 3MF format instead where possible. If JLCPCB only accepts STL, that's fine for output, just don't use STL as an intermediate format.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 6. SHARP -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-green bg-green" id="sharp">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">06</span>
+        <span class="tool-name">sharp</span>
+        <span class="tool-category c-green">IMAGE PROCESSING · NODE.JS · FREE</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">High-performance Node.js image processing. Used server-side to apply zone masks before inpainting calls — composites the mask PNG over the concept image before sending to Gemini.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://sharp.pixelplumbing.com/" target="_blank">→ Docs</a>
+      <a class="doc-link" href="https://www.npmjs.com/package/sharp" target="_blank">→ NPM</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Apply Zone Mask</div>
+      <div class="code-block"><span class="kw">import</span> sharp <span class="kw">from</span> <span class="str">'sharp'</span>;
+
+<span class="cm">// concept.png = the generated character image</span>
+<span class="cm">// head-mask.png = white=edit, black=keep</span>
+<span class="kw">const</span> masked = <span class="kw">await</span> <span class="fn">sharp</span>(<span class="str">'concept.png'</span>)
+  .<span class="fn">composite</span>([{
+    input: <span class="str">'masks/head-mask.png'</span>,
+    blend: <span class="str">'dest-in'</span> <span class="cm">// apply alpha mask</span>
+  }])
+  .<span class="fn">png</span>()
+  .<span class="fn">toBuffer</span>();
+
+<span class="cm">// Convert to base64 for Gemini inpaint call</span>
+<span class="kw">const</span> b64 = masked.<span class="fn">toString</span>(<span class="str">'base64'</span>);
+<span class="cm">// Send to POST /api/gemini/inpaint</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Built on libvips — 5-10x faster than ImageMagick</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Streams — processes large images without loading into RAM</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Pre-drawn static masks = zero compute cost per request</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Handles PNG alpha compositing cleanly for inpaint masks</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Server-side only — can't run in browser (Node.js)</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Binary dependency on libvips — adds ~30MB to server install</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Lambda/serverless: check if libvips bundling is supported</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> The right tool for this job. Pre-draw your 9 body zone masks once in Photoshop/Figma (head, face, torso, arms, hands, legs, boots, cloak, weapons) as simple black-and-white PNGs at 1024×1024. Store them as static files on your server. Every inpaint request is then just a single <code>sharp().composite()</code> call — takes under 10ms. Don't try to generate masks dynamically; static masks are accurate enough and infinitely faster.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 7. @gltf-transform -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-green bg-green" id="gltftransform">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">07</span>
+        <span class="tool-name">@gltf-transform/core</span>
+        <span class="tool-category c-green">GLB MERGE · DRACO COMPRESS · FREE</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">GLB/glTF transformation library. Used to merge the character mesh + all attached parts into one single GLB before STL export for printing. Also compresses GLBs with Draco for faster CDN delivery.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://gltf-transform.dev/docs" target="_blank">→ Docs</a>
+      <a class="doc-link" href="https://www.npmjs.com/package/@gltf-transform/core" target="_blank">→ NPM</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Merge + Compress</div>
+      <div class="code-block"><span class="kw">import</span> { NodeIO } <span class="kw">from</span> <span class="str">'@gltf-transform/core'</span>;
+<span class="kw">import</span> { join, flatten } <span class="kw">from</span>
+  <span class="str">'@gltf-transform/functions'</span>;
+<span class="kw">import</span> { draco } <span class="kw">from</span>
+  <span class="str">'@gltf-transform/extensions'</span>;
+
+<span class="kw">const</span> io = <span class="kw">new</span> <span class="fn">NodeIO</span>();
+
+<span class="cm">// Load character + weapon GLBs</span>
+<span class="kw">const</span> charDoc = <span class="kw">await</span> io.<span class="fn">read</span>(<span class="str">'character.glb'</span>);
+<span class="kw">const</span> wpnDoc  = <span class="kw">await</span> io.<span class="fn">read</span>(<span class="str">'sword.glb'</span>);
+
+<span class="cm">// Merge into one document</span>
+charDoc.<span class="fn">merge</span>(wpnDoc);
+<span class="kw">await</span> charDoc.<span class="fn">transform</span>(
+  <span class="fn">join</span>(),            <span class="cm">// weld seams</span>
+  <span class="fn">flatten</span>(),         <span class="cm">// flatten scene graph</span>
+  <span class="fn">draco</span>()            <span class="cm">// Draco compress</span>
+);
+
+<span class="cm">// Output merged + compressed GLB</span>
+<span class="kw">await</span> io.<span class="fn">write</span>(<span class="str">'merged.glb'</span>, charDoc);</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Programmatic GLB merge — no Blender needed</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Draco compression cuts GLB size 60-80% for CDN delivery</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Fully scriptable in Node.js — runs on your server</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Handles material deduplication across merged files</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Draco-compressed GLBs require DRACOLoader in Three.js viewer</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Merging animated meshes (with bones) is complex — test carefully</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Print export: don't Draco-compress the STL-bound version</div>
+      </div>
+    </div>
+  </div>
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> Use it for two separate jobs. First, Draco-compress the individual part GLBs for CDN delivery — this directly reduces load times for the parts library browser tab. Second, use it to merge all attached parts into one GLB before handing off to Manifold for base generation and STL export. Keep two pipelines: one for display (compressed) and one for print (full-resolution, uncompressed, merged).</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 8. MIXAMO -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-amber bg-amber" id="mixamo">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">08</span>
+        <span class="tool-name">Mixamo (Adobe)</span>
+        <span class="tool-category c-amber">PARTS RIGGING · MANUAL · FREE</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">Adobe's free rigging and animation service. Used as a one-time admin task to rig all 45 pre-built parts (weapons, helmets, shields) to the same consistent 70-bone Mixamo skeleton.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://www.mixamo.com/" target="_blank">→ Website</a>
+      <a class="doc-link" href="https://helpx.adobe.com/creative-cloud/using/mixamo.html" target="_blank">→ Adobe Docs</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Workflow (One-time Admin)</div>
+      <div class="tag-list" style="margin-top:6px;">
+        <div class="tag-row"><span class="tag-icon tag-info" style="font-size:15px;font-weight:700;">1</span>Generate part via Meshy text-to-3D → download OBJ</div>
+        <div class="tag-row"><span class="tag-icon tag-info" style="font-size:15px;font-weight:700;">2</span>Go to mixamo.com → upload OBJ → auto-rig</div>
+        <div class="tag-row"><span class="tag-icon tag-info" style="font-size:15px;font-weight:700;">3</span>Download as FBX (with skeleton)</div>
+        <div class="tag-row"><span class="tag-icon tag-info" style="font-size:15px;font-weight:700;">4</span>Convert FBX → GLB via Blender CLI</div>
+        <div class="code-block" style="margin-top:8px;">blender --background --python convert.py
+<span class="cm"># convert.py:</span>
+<span class="kw">import</span> bpy
+bpy.ops.import_scene.<span class="fn">fbx</span>(filepath=<span class="str">"weapon.fbx"</span>)
+bpy.ops.export_scene.<span class="fn">gltf</span>(
+  filepath=<span class="str">"weapon.glb"</span>,
+  export_format=<span class="str">'GLB'</span>
+)</div>
+        <div class="tag-row"><span class="tag-icon tag-info" style="font-size:15px;font-weight:700;">5</span>Upload GLB to Cloudflare R2 CDN</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Completely free with Adobe account</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Every part gets IDENTICAL 70-bone skeleton — cross-character compatible</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>500+ free animations (walk, run, idle, attack) for future use</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Consistent bone names: <code>mixamorigRightHand</code>, <code>mixamorigHead</code></div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span><strong>No API</strong> — every part must be uploaded manually through the website</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Blender CLI required for FBX→GLB conversion step</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>~45 parts × ~2 min each = ~1.5 hours admin work total</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Requires Adobe account — free, but account-gated</div>
+      </div>
+    </div>
+  </div>
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> Do this once, batch all 45 parts in a single session. Open Mixamo in one browser tab. Keep a spreadsheet to track which parts are done. The consistent Mixamo skeleton is why your sword works on any character regardless of size or proportions — this is the entire foundation of the bone parenting swap system. Don't skip this step. It's the "boring hour" that makes everything else feel magical.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 9. CLOUDFLARE R2 -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-amber bg-amber" id="cloudflare">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">09</span>
+        <span class="tool-name">Cloudflare R2</span>
+        <span class="tool-category c-amber">STORAGE · CDN · FREE EGRESS</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">S3-compatible object storage with zero egress fees. Stores all GLB parts, generated character models, concept PNGs, and exported STLs. The CDN layer that makes instant part loading possible globally.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://developers.cloudflare.com/r2/" target="_blank">→ R2 Docs</a>
+      <a class="doc-link" href="https://developers.cloudflare.com/r2/api/s3/" target="_blank">→ S3 API Compat</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Upload from Node.js</div>
+      <div class="code-block"><span class="kw">import</span> { S3Client, PutObjectCommand }
+  <span class="kw">from</span> <span class="str">'@aws-sdk/client-s3'</span>;
+
+<span class="kw">const</span> r2 = <span class="kw">new</span> <span class="fn">S3Client</span>({
+  region: <span class="str">'auto'</span>,
+  endpoint: <span class="str">`https://${ACCOUNT_ID}.r2.cloudflarestorage.com`</span>,
+  credentials: {
+    accessKeyId: R2_ACCESS_KEY,
+    secretAccessKey: R2_SECRET_KEY
+  }
+});
+
+<span class="kw">await</span> r2.<span class="fn">send</span>(<span class="kw">new</span> <span class="fn">PutObjectCommand</span>({
+  Bucket: <span class="str">'miniforge-assets'</span>,
+  Key: <span class="str">`characters/${userId}/${taskId}.glb`</span>,
+  Body: glbBuffer,
+  ContentType: <span class="str">'model/gltf-binary'</span>,
+  CacheControl: <span class="str">'public, max-age=31536000'</span>
+}));</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span><strong>Zero egress fees</strong> — serving GLBs to users costs $0 vs AWS S3 at $0.09/GB</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>S3-compatible API — use @aws-sdk/client-s3, no R2-specific code</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>10GB free storage, 1M Class A ops/mo, 10M Class B ops/mo</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Global CDN distribution via Cloudflare network</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Enable public access to serve GLBs directly to browser</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>No built-in image transformation (unlike Cloudflare Images)</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Public bucket = anyone can access files — use signed URLs for user models</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> The right choice over S3 specifically because of zero egress fees. Your GLB parts library will be fetched constantly — every user loads 20+ weapon GLBs just by opening the weapons tab. On AWS S3, that CDN bandwidth would cost real money fast. Structure your R2 buckets as: <code>parts/weapons/longsword.glb</code> for public library parts (make public), and <code>characters/{userId}/{taskId}.glb</code> for user models (use signed URLs, keep private).</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 10. SUPABASE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-green bg-green" id="supabase">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">10</span>
+        <span class="tool-name">Supabase</span>
+        <span class="tool-category c-green">DATABASE · AUTH · FREE TIER</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">Managed PostgreSQL + Auth + Storage. Stores users, character configs, orders, and the community parts library (including vectors for similarity search with pgvector extension).</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://supabase.com/docs" target="_blank">→ Docs</a>
+      <a class="doc-link" href="https://supabase.com/docs/guides/database/extensions/pgvector" target="_blank">→ pgvector</a>
+      <a class="doc-link" href="https://supabase.com/pricing" target="_blank">→ Pricing</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Key Tables</div>
+      <div class="code-block"><span class="cm">-- Enable pgvector for similarity search</span>
+<span class="kw">CREATE EXTENSION</span> vector;
+
+<span class="kw">CREATE TABLE</span> community_parts (
+  id         uuid <span class="kw">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  name       text,
+  prompt     text,
+  prompt_vec vector(<span class="num">1536</span>), <span class="cm">-- OpenAI embedding</span>
+  category   text,           <span class="cm">-- weapon|helmet|shield</span>
+  glb_url    text,           <span class="cm">-- R2 URL (permanent)</span>
+  bone_target text,          <span class="cm">-- mixamorigRightHand</span>
+  use_count  integer <span class="kw">DEFAULT</span> <span class="num">0</span>,
+  status     text <span class="kw">DEFAULT</span> <span class="str">'pending'</span>,
+  created_by uuid <span class="kw">REFERENCES</span> users(id)
+);
+
+<span class="cm">-- Find similar parts (cosine distance)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> community_parts
+<span class="kw">ORDER BY</span> prompt_vec <span class="cm">&lt;=&gt;</span> $<span class="num">1</span>
+<span class="kw">LIMIT</span> <span class="num">5</span>;</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Free tier: 500MB DB, 50K monthly active users</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>pgvector built-in — no separate vector DB needed</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Auth, RLS (row-level security), and Storage included free</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Standard PostgreSQL — switch to Neon/RDS later without code changes</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Free projects pause after 1 week of inactivity</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>500MB free limit fills fast with vector embeddings (1536 floats × N parts)</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Pro plan ($25/mo) needed for production — no pausing, 8GB storage</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> Use Supabase for MVP and early stage. The pgvector extension is what makes the community library deduplication work — running a vector similarity query before every Meshy generation call saves ~$0.20 every time a user wants something already in the library. Upgrade to Pro ($25/mo) before launch to prevent the 1-week inactivity pausing. At scale, migrate just the PostgreSQL to Neon or RDS — your SQL queries won't need to change.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 11. STRIPE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-purple bg-purple" id="stripe">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">11</span>
+        <span class="tool-name">Stripe</span>
+        <span class="tool-category c-purple">PAYMENT · WEBHOOKS · STANDARD</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">Payment processing for print orders. Never touch card data — Stripe handles PCI compliance. Webhook confirms payment before STL is submitted to JLCPCB.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://stripe.com/docs" target="_blank">→ Docs</a>
+      <a class="doc-link" href="https://stripe.com/docs/webhooks" target="_blank">→ Webhooks</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Payment + Webhook Flow</div>
+      <div class="code-block"><span class="cm">// Server: create payment intent</span>
+<span class="kw">const</span> intent = <span class="kw">await</span> stripe.paymentIntents.<span class="fn">create</span>({
+  amount: <span class="num">2149</span>,    <span class="cm">// $21.49 in cents</span>
+  currency: <span class="str">'usd'</span>,
+  metadata: { characterId, scale, material }
+});
+
+<span class="cm">// Webhook: confirmed payment → trigger print</span>
+app.<span class="fn">post</span>(<span class="str">'/webhook'</span>, express.raw({type: <span class="str">'*/*'</span>}),
+  (req, res) => {
+    <span class="kw">const</span> event = stripe.webhooks.<span class="fn">constructEvent</span>(
+      req.body, req.headers[<span class="str">'stripe-signature'</span>], SECRET
+    );
+    <span class="kw">if</span> (event.type === <span class="str">'payment_intent.succeeded'</span>) {
+      <span class="kw">const</span> { characterId } = event.data.object.metadata;
+      <span class="fn">submitToPrint</span>(characterId); <span class="cm">// fire & forget</span>
+    }
+    res.<span class="fn">json</span>({ received: <span class="kw">true</span> });
+  }
+);</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Handles PCI DSS compliance — you never see card numbers</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Webhook system is reliable — retry on failure</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Test mode with real webhooks — full end-to-end testing free</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Works in Canada (thegleora.ca) and 135+ countries</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>2.9% + $0.30 per transaction — factor into pricing ($21.49 = $0.93 fee)</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Webhook endpoint must verify stripe-signature header — never skip</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Use raw body parser for webhook endpoint, not JSON parser</div>
+      </div>
+    </div>
+  </div>
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> Only submit the STL to JLCPCB inside the webhook handler, NOT immediately after the client says "payment succeeded." Clients can lie. The webhook comes directly from Stripe's servers and is signature-verified — that's when you know money actually moved. Set the fee into your pricing: if you charge $21.49, you net $20.56 after Stripe's cut.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 12. JLCPCB -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-amber bg-amber" id="jlcpcb">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">12</span>
+        <span class="tool-name">JLCPCB 3D Print</span>
+        <span class="tool-category c-amber">RESIN PRINT · FULFILLMENT</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">3D printing service from China. Primary print fulfillment partner for resin miniatures. Accepts STL files, ships globally. 8K resin available for fine miniature detail.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://jlcpcb.com/3d-printing" target="_blank">→ 3D Print Page</a>
+      <a class="doc-link" href="https://jlcpcb.com/api" target="_blank">→ API (check current)</a>
+      <a class="doc-link" href="https://craftcloud3d.com/api" target="_blank">→ Craftcloud (fallback)</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Integration Options</div>
+      <div class="tag-list" style="margin-top:6px;">
+        <div class="tag-row" style="flex-direction:column;gap:4px;align-items:flex-start;">
+          <strong style="color:var(--text);font-size:12px;">Option A — JLCPCB Direct API</strong>
+          <span style="color:var(--dim);font-size:11px;">REST API for automated order submission. Verify API availability at jlcpcb.com/api — check their current documentation as this changes. Submit STL file, specify material (SLA 9000X Resin), receive order_id and tracking.</span>
+        </div>
+        <div class="tag-row" style="flex-direction:column;gap:4px;align-items:flex-start;margin-top:12px;">
+          <strong style="color:var(--text);font-size:12px;">Option B — Craftcloud Aggregator (Fallback)</strong>
+          <div class="code-block" style="width:100%;margin-top:4px;"><span class="kw">const</span> order = <span class="kw">await</span> <span class="fn">fetch</span>(
+  <span class="str">'https://api.craftcloud3d.com/v1/orders'</span>, {
+  method: <span class="str">'POST'</span>,
+  headers: { <span class="str">'Authorization'</span>: <span class="str">`Bearer ${KEY}`</span> },
+  body: <span class="fn">JSON.stringify</span>({
+    file_url: stlR2Url,
+    material: <span class="str">'resin_standard'</span>,
+    finish:   <span class="str">'natural'</span>,
+    quantity: <span class="num">1</span>
+  })
+});</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Cheapest resin print option globally — ~$5–15 per miniature</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>8K SLA resin available — captures fine miniature detail</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Ships to Canada and North America reliably</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Ships from Shenzhen — 10–14 day shipping to North America</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>API availability and documentation changes frequently — verify before building</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Resin is fragile — thin parts may break in shipping (hence 0.6mm min thickness)</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Always provide a fallback: Craftcloud routes to 50+ printers if JLCPCB fails</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation &amp; extra note:</strong> Before building the JLCPCB integration, manually order 5–10 test prints of your own generated characters to verify quality and check the API actually works as documented. JLCPCB's developer API has had inconsistent availability — if it's not working, use Craftcloud as your primary instead (they aggregate 50+ printers including JLCPCB). Craftcloud's API is more reliable. Also: resin printing requires supports that must be manually removed — mention this in your shipping email to customers so they're not confused.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 13. RESEND -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-blue bg-blue" id="resend">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">13</span>
+        <span class="tool-name">Resend</span>
+        <span class="tool-category c-blue">EMAIL · FREE · 3K/MO</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">Transactional email for order confirmations, print status updates, and tracking links. Developer-friendly, React email templates, free for early stage.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://resend.com/docs" target="_blank">→ Docs</a>
+      <a class="doc-link" href="https://resend.com/pricing" target="_blank">→ Pricing</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Send Tracking Email</div>
+      <div class="code-block"><span class="kw">import</span> { Resend } <span class="kw">from</span> <span class="str">'resend'</span>;
+<span class="kw">const</span> resend = <span class="kw">new</span> <span class="fn">Resend</span>(RESEND_API_KEY);
+
+<span class="kw">await</span> resend.emails.<span class="fn">send</span>({
+  from:    <span class="str">'orders@miniforge.ca'</span>,
+  to:      user.email,
+  subject: <span class="str">'Your mini is being printed! 🗡️'</span>,
+  html: <span class="str">`&lt;p&gt;Your Dark Elf Rogue is in production.&lt;/p&gt;
+         &lt;p&gt;Track your order:
+           &lt;a href="${trackingUrl}"&gt;View Status&lt;/a&gt;
+         &lt;/p&gt;`</span>
+});</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>3,000 emails/month free, 100/day limit</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Supports React Email templates — beautiful HTML emails easily</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Much simpler API than SendGrid</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>100/day limit on free tier — upgrade if orders spike</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Requires domain verification (SPF/DKIM) for deliverability</div>
+      </div>
+    </div>
+  </div>
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> Use Resend from day one — it's free, the API is 3 lines of code, and it works. Send 3 emails per order: (1) payment confirmed, (2) sent to printer, (3) shipped + tracking. That's the entire email flow. If you hit scale, upgrade to Resend Pro ($20/mo for 50k emails) before switching to SendGrid.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 14. OPENAI EMBEDDINGS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="tool-card c-blue bg-blue" id="openai-embed">
+  <div class="tool-header">
+    <div>
+      <div class="tool-title-row">
+        <span class="tool-num">14</span>
+        <span class="tool-name">OpenAI text-embedding-3-small</span>
+        <span class="tool-category c-blue">VECTOR SEARCH · DEDUPLICATION</span>
+      </div>
+      <p class="tool-desc" style="margin-top:10px;">Converts part descriptions into vectors for similarity search. Before generating any custom part, embed the user's prompt and search for similar existing parts — saves API cost and gives instant results.</p>
+    </div>
+    <div class="tool-links">
+      <a class="doc-link" href="https://platform.openai.com/docs/guides/embeddings" target="_blank">→ OpenAI Embed Docs</a>
+    </div>
+  </div>
+
+  <div class="tool-body">
+    <div class="panel">
+      <div class="panel-title">Deduplication Query</div>
+      <div class="code-block"><span class="kw">import</span> OpenAI <span class="kw">from</span> <span class="str">'openai'</span>;
+<span class="kw">const</span> ai = <span class="kw">new</span> <span class="fn">OpenAI</span>();
+
+<span class="kw">async function</span> <span class="fn">findSimilarPart</span>(userPrompt) {
+  <span class="cm">// Embed the user's description</span>
+  <span class="kw">const</span> embed = <span class="kw">await</span> ai.embeddings.<span class="fn">create</span>({
+    model: <span class="str">'text-embedding-3-small'</span>,
+    input: userPrompt
+  });
+  <span class="kw">const</span> vec = embed.data[<span class="num">0</span>].embedding;
+
+  <span class="cm">// Query Supabase pgvector (cosine distance)</span>
+  <span class="kw">const</span> { data } = <span class="kw">await</span> supabase
+    .<span class="fn">rpc</span>(<span class="str">'match_parts'</span>, {
+      query_embedding: vec,
+      similarity_threshold: <span class="num">0.85</span>,
+      match_count: <span class="num">3</span>
+    });
+
+  <span class="kw">return</span> data; <span class="cm">// similar parts from library</span>
+}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Benefits &amp; Limitations</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>$0.00002 per embedding — nearly free</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Saves $0.20 Meshy credit every time a match is found</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Works with pgvector in Supabase — no separate vector DB</div>
+        <div class="tag-row"><span class="tag-icon tag-good">✓</span>Catches "longsword" and "long sword" as the same thing</div>
+        <div class="tag-row"><span class="tag-icon tag-bad">✗</span>Adds 200ms latency before each generation check</div>
+        <div class="tag-row"><span class="tag-icon tag-warn">⚠</span>Tune the 0.85 threshold carefully — too high = false negatives</div>
+      </div>
+    </div>
+  </div>
+  <div class="rec-box">
+    <span class="rec-icon">💡</span>
+    <div><strong>Recommendation:</strong> Implement this from day one, not as an afterthought. Every duplicate generation you prevent saves $0.20 in Meshy credits AND gives the user an instant result instead of a 90-second wait. At 1000 custom part requests, if 40% are similar to existing parts, that's $80 saved. The embedding call itself costs 1,000 × $0.00002 = $0.02. ROI is roughly 4,000:1.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- EXTRA NOTES -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div style="border:1px solid var(--border);border-top:3px solid var(--red);background:rgba(239,68,68,0.04);padding:28px;margin-top:16px;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--red);margin-bottom:16px;">⚠ CRITICAL THINGS NOBODY TELLS YOU</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;">Meshy 3-day expiry will destroy you</div>
+      <div style="font-size:12px;color:var(--dim);line-height:1.7;">If a user generates a character on Monday and comes back Thursday to order a print, their model URL is dead. You must download every GLB to R2 the moment Meshy returns SUCCEEDED. Store only R2 URLs in your DB — never Meshy URLs.</div>
+    </div>
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;">Gemini free tier is now nearly useless</div>
+      <div style="font-size:12px;color:var(--dim);line-height:1.7;">After December 2025 cuts, the API free tier is 20 requests/day for some models. Link a billing account before writing a single line of code. The paid tier starts billing only after you exceed free limits — you won't be charged for small-scale testing.</div>
+    </div>
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;">Manifold WASM leaks memory if you forget delete()</div>
+      <div style="font-size:12px;color:var(--dim);line-height:1.7;">Every <code>Manifold.cylinder()</code>, <code>Manifold.union()</code> etc creates a WASM heap object that will never be GC'd. Wrap all Manifold code in try/finally and delete every intermediate object. One print job without cleanup = server memory grows by 50-100MB.</div>
+    </div>
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;">JLCPCB API — verify before building</div>
+      <div style="font-size:12px;color:var(--dim);line-height:1.7;">JLCPCB's developer API availability changes. Before committing to integration, manually place a test order through their website AND check jlcpcb.com/api for current docs. If the API is unavailable or incomplete, start with Craftcloud instead — their API is more stable and routes to JLCPCB as one of its printers anyway.</div>
+    </div>
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;">Bone parenting vs. skinning — a hard rule</div>
+      <div style="font-size:12px;color:var(--dim);line-height:1.7;">Never skin parts to user characters. Skinned armor on a differently-proportioned character will clip through the body. Bone parenting always works — the sword attaches TO the bone, it doesn't try to fit the body shape. This is the core architectural decision that makes the platform work cross-character.</div>
+    </div>
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;">Supabase free tier pauses your DB</div>
+      <div style="font-size:12px;color:var(--dim);line-height:1.7;">Supabase pauses inactive free projects after 1 week of no traffic. A user visiting after a pause sees an error for ~30 seconds while it restarts. Upgrade to Supabase Pro ($25/mo) before you share the link with anyone publicly — it's a bad first impression.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+</body>
+</html>

@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniForge — System Logic Chart</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #080a0e;
+    --surface:  #0d1117;
+    --card:     #111820;
+    --border:   #1e2d3d;
+    --border2:  #243344;
+
+    --user:     #00d4ff;
+    --user-dim: #004d5e;
+    --gen:      #ff6b35;
+    --gen-dim:  #5e2510;
+    --mesh:     #a855f7;
+    --mesh-dim: #3d1a5e;
+    --edit:     #22c55e;
+    --edit-dim: #0d4020;
+    --print:    #f59e0b;
+    --print-dim:#4a2e03;
+    --server:   #64748b;
+    --server-dim:#1e2633;
+
+    --cheap:    #22c55e;
+    --premium:  #f59e0b;
+
+    --text:     #e2e8f0;
+    --dim:      #64748b;
+    --dimmer:   #334155;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 48px 60px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--user), var(--gen), var(--mesh), var(--edit), var(--print));
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .header-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+  .header-title span { color: var(--gen); }
+  .header-sub {
+    font-size: 14px;
+    color: var(--dim);
+    margin-top: 6px;
+    font-weight: 300;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 5px 12px;
+    border: 1px solid;
+    border-radius: 2px;
+  }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ── MAIN LAYOUT ── */
+  .main { padding: 40px 60px 80px; }
+
+  /* ── SECTION TITLE ── */
+  .flow-section {
+    margin-bottom: 48px;
+    position: relative;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--dim);
+    min-width: 40px;
+  }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .section-divider {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border: 1px solid;
+    border-radius: 2px;
+  }
+
+  /* ── FLOW ROW ── */
+  .flow-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+
+  /* ── NODE ── */
+  .node {
+    flex: 1;
+    min-width: 160px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid;
+    padding: 16px 18px;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .node:hover { transform: translateY(-2px); z-index: 2; }
+
+  .node-type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+  .node-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .node-desc {
+    font-size: 11px;
+    color: var(--dim);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  /* Tool pill */
+  .tool-row { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .tool-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 9px;
+    border: 1px solid var(--border2);
+    border-radius: 2px;
+    background: var(--surface);
+    font-size: 11px;
+  }
+  .tool-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .tool-tier {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .tier-premium { background: rgba(245,158,11,0.15); color: var(--premium); border: 1px solid rgba(245,158,11,0.3); }
+  .tier-cheap   { background: rgba(34,197,94,0.12);  color: var(--cheap);   border: 1px solid rgba(34,197,94,0.25); }
+  .tier-free    { background: rgba(100,116,139,0.15); color: #94a3b8;        border: 1px solid rgba(100,116,139,0.3); }
+
+  .tool-cost {
+    font-size: 10px;
+    color: var(--dim);
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* Arrow between nodes */
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    color: var(--dimmer);
+    font-size: 18px;
+    align-self: center;
+    flex-shrink: 0;
+  }
+
+  /* Down arrow between rows */
+  .flow-down {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0;
+    gap: 10px;
+  }
+  .flow-down-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 200px;
+  }
+  .flow-down-arrow {
+    font-size: 20px;
+    color: var(--dimmer);
+  }
+
+  /* Branch fork */
+  .branch-container {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .branch-container.two-col { grid-template-columns: 1fr 1fr; }
+  .branch-container.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+  .branch-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border: 1px dashed var(--border2);
+    color: var(--dim);
+    margin-bottom: 8px;
+    display: inline-block;
+  }
+
+  /* Decision diamond */
+  .decision {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 12px 0;
+    clip-path: polygon(20px 0%, calc(100% - 20px) 0%, 100% 50%, calc(100% - 20px) 100%, 20px 100%, 0% 50%);
+  }
+  .decision-icon { font-size: 18px; flex-shrink: 0; }
+  .decision-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* ── FULL WIDTH NODE ── */
+  .node-full {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .node-full .node-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* ── COST TABLE ── */
+  .cost-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .cost-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-align: left;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .cost-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .cost-table tr:last-child td { border-bottom: none; }
+  .cost-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .col-step   { color: var(--dim); font-family: 'JetBrains Mono', monospace; font-size: 11px; white-space: nowrap; }
+  .col-action { font-weight: 600; }
+  .col-tool   { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--user); }
+  .col-cheap  { color: var(--cheap); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .col-prem   { color: var(--premium); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .col-cost   { color: var(--dim); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .col-where  { color: var(--mesh); font-size: 11px; }
+
+  /* ── PIPELINE CHAIN ── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .pipe-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 120px;
+  }
+  .pipe-step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+  .pipe-step-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .pipe-step-tool {
+    font-size: 10px;
+    color: var(--dim);
+  }
+  .pipe-arrow {
+    font-size: 16px;
+    color: var(--dimmer);
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+
+  /* ── COLOR CLASSES ── */
+  .c-user  { color: var(--user);  border-color: var(--user);  }
+  .c-gen   { color: var(--gen);   border-color: var(--gen);   }
+  .c-mesh  { color: var(--mesh);  border-color: var(--mesh);  }
+  .c-edit  { color: var(--edit);  border-color: var(--edit);  }
+  .c-print { color: var(--print); border-color: var(--print); }
+  .c-srv   { color: var(--server);border-color: var(--server);}
+
+  .bg-user  { background: rgba(0,212,255,0.04); }
+  .bg-gen   { background: rgba(255,107,53,0.04); }
+  .bg-mesh  { background: rgba(168,85,247,0.04); }
+  .bg-edit  { background: rgba(34,197,94,0.04);  }
+  .bg-print { background: rgba(245,158,11,0.04); }
+
+  /* ── NOTE BOXES ── */
+  .note {
+    padding: 10px 16px;
+    border-left: 3px solid;
+    background: var(--surface);
+    font-size: 12px;
+    margin-top: 8px;
+    color: var(--dim);
+    line-height: 1.6;
+  }
+  .note strong { color: var(--text); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .main { padding: 24px 20px 60px; }
+    header { padding: 32px 20px 24px; }
+    .branch-container.two-col,
+    .branch-container.three-col { grid-template-columns: 1fr; }
+    .flow-row { flex-direction: column; }
+    .arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="header-title">Mini<span>Forge</span> — System Logic Chart</div>
+      <div class="header-sub">Every tool, API, decision point and data flow — from text input to resin print</div>
+    </div>
+  </div>
+  <div class="legend">
+    <div class="legend-item c-user" style="background:rgba(0,212,255,0.05);">
+      <div class="legend-dot" style="background:var(--user)"></div>USER INPUT
+    </div>
+    <div class="legend-item c-gen" style="background:rgba(255,107,53,0.05);">
+      <div class="legend-dot" style="background:var(--gen)"></div>IMAGE GEN
+    </div>
+    <div class="legend-item c-mesh" style="background:rgba(168,85,247,0.05);">
+      <div class="legend-dot" style="background:var(--mesh)"></div>3D GEN
+    </div>
+    <div class="legend-item c-edit" style="background:rgba(34,197,94,0.05);">
+      <div class="legend-dot" style="background:var(--edit)"></div>3D EDIT
+    </div>
+    <div class="legend-item c-print" style="background:rgba(245,158,11,0.05);">
+      <div class="legend-dot" style="background:var(--print)"></div>PRINT
+    </div>
+    <div class="legend-item" style="border-color:var(--cheap);background:rgba(34,197,94,0.05);color:var(--cheap);">
+      <div class="legend-dot" style="background:var(--cheap)"></div>BUDGET MODEL
+    </div>
+    <div class="legend-item" style="border-color:var(--premium);background:rgba(245,158,11,0.05);color:var(--premium);">
+      <div class="legend-dot" style="background:var(--premium)"></div>PREMIUM MODEL
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 1 — USER INPUT -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div class="section-label c-user">USER INPUT</div>
+      <div class="section-divider"></div>
+      <div class="section-badge c-user">BROWSER · NO API COST</div>
+    </div>
+
+    <div class="flow-row">
+      <div class="node c-user bg-user">
+        <div class="node-type c-user">Input Method A</div>
+        <div class="node-title">Text Prompt</div>
+        <div class="node-desc">User types character description. Stored as string, sent to Gemini.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">HTML &lt;textarea&gt;</span>
+            <span class="tool-tier tier-free">FREE</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">No API needed</span>
+            <span class="tool-cost">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">or</div>
+
+      <div class="node c-user bg-user">
+        <div class="node-type c-user">Input Method B</div>
+        <div class="node-title">Image Upload</div>
+        <div class="node-desc">User uploads reference image. Encoded to base64 in browser, sent to Gemini as inline image data.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">FileReader API</span>
+            <span class="tool-tier tier-free">FREE · BROWSER</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Base64 encode</span>
+            <span class="tool-cost">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-srv">
+        <div class="node-type c-srv">Middleware</div>
+        <div class="node-title">Express Proxy Server</div>
+        <div class="node-desc">Browser can't call Gemini or Meshy directly (CORS). Every API call goes through your Node.js server which holds the API keys.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Node.js + Express</span>
+            <span class="tool-tier tier-free">FREE · OSS</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Hetzner CPX21</span>
+            <span class="tool-cost">$8/mo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 2 — CONCEPT IMAGE GENERATION -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div class="section-label c-gen">CONCEPT IMAGE GENERATION</div>
+      <div class="section-divider"></div>
+      <div class="section-badge c-gen">GOOGLE GEMINI API</div>
+    </div>
+
+    <div class="flow-row">
+      <div class="node c-gen bg-gen">
+        <div class="node-type c-gen">Front View</div>
+        <div class="node-title">Generate Front Concept</div>
+        <div class="node-desc">Full-body front-facing concept art. White background, dramatic lighting. This is the primary image used for 3D generation.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">gemini-2.0-flash</span>
+            <span class="tool-tier tier-cheap">BUDGET</span>
+            <span class="tool-cost">$0.04/img</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">gemini-2.0-pro</span>
+            <span class="tool-tier tier-premium">PREMIUM</span>
+            <span class="tool-cost">$0.15/img</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-gen bg-gen">
+        <div class="node-type c-gen">4-Side Views</div>
+        <div class="node-title">Generate Back / Left / Right</div>
+        <div class="node-desc">3 separate Gemini calls with same character description + "back view", "left side", "right side" added to prompt. Consistency enforced via prompt, not guaranteed.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">gemini-2.0-flash ×3</span>
+            <span class="tool-tier tier-cheap">BUDGET</span>
+            <span class="tool-cost">$0.12 total</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">gemini-2.0-pro ×3</span>
+            <span class="tool-tier tier-premium">PREMIUM</span>
+            <span class="tool-cost">$0.45 total</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-gen bg-gen">
+        <div class="node-type c-gen">Storage</div>
+        <div class="node-title">Store Concept PNGs</div>
+        <div class="node-desc">All 4 concept images stored on Cloudflare R2. URLs passed to Meshy for 3D generation. Never expires unlike Meshy assets.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Cloudflare R2</span>
+            <span class="tool-tier tier-free">FREE · 10GB</span>
+            <span class="tool-cost">$0/mo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note c-gen" style="margin-top:12px;">
+      <strong>Image size:</strong> Always request 1024×1024 — Meshy's image-to-3D performs best at this resolution. Larger = slower Gemini call, no quality benefit for 3D input.
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 3 — ZONE EDITING / INPAINTING -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div class="section-label c-gen">ZONE EDITING — INPAINTING (Advanced Edits only)</div>
+      <div class="section-divider"></div>
+      <div class="section-badge c-gen">CONDITIONAL · GEMINI INPAINT</div>
+    </div>
+
+    <div class="flow-row">
+      <div class="node c-gen bg-gen">
+        <div class="node-type c-gen">Mask Generation</div>
+        <div class="node-title">Pre-drawn Zone Masks</div>
+        <div class="node-desc">Static PNG masks per body zone (head, torso, arms, legs, etc.) stored as assets. Selected zone mask applied server-side over the concept image before inpainting call.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">sharp (Node.js)</span>
+            <span class="tool-tier tier-free">FREE · OSS</span>
+            <span class="tool-cost">$0</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Pre-drawn PNGs</span>
+            <span class="tool-tier tier-free">ONE-TIME</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-gen bg-gen">
+        <div class="node-type c-gen">Inpainting API</div>
+        <div class="node-title">Regenerate Selected Zone</div>
+        <div class="node-desc">Sends: original image + binary mask + new zone description. Gemini regenerates only the masked region. Rest of character stays identical.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">gemini-2.0-flash</span>
+            <span class="tool-tier tier-cheap">BUDGET</span>
+            <span class="tool-cost">$0.04/edit</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Stable Diffusion XL</span>
+            <span class="tool-tier tier-cheap">CHEAPER ALT</span>
+            <span class="tool-cost">$0.006/edit</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-gen bg-gen">
+        <div class="node-type c-gen">4-View Sync</div>
+        <div class="node-title">Propagate Edit to Other Views</div>
+        <div class="node-desc">After zone edit, the 3 other side views are regenerated with updated description. User can see the zone change reflected from all angles before going to 3D.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">gemini-2.0-flash ×3</span>
+            <span class="tool-tier tier-cheap">BUDGET</span>
+            <span class="tool-cost">$0.12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 4 — 3D MODEL GENERATION -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <div class="section-label c-mesh">3D MODEL GENERATION</div>
+      <div class="section-divider"></div>
+      <div class="section-badge c-mesh">MESHY AI API · ~90s</div>
+    </div>
+
+    <!-- Pipeline chain -->
+    <div class="pipeline">
+      <div class="pipe-step c-mesh">
+        <div class="pipe-step-num">01</div>
+        <div class="pipe-step-label">image-to-3D</div>
+        <div class="pipe-step-tool">POST /meshy/image-to-3d<br>returns task_id</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-mesh">
+        <div class="pipe-step-num">02</div>
+        <div class="pipe-step-label">Poll Status</div>
+        <div class="pipe-step-tool">GET task/:id every 4s<br>PENDING → IN_PROGRESS → SUCCEEDED</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-mesh">
+        <div class="pipe-step-num">03</div>
+        <div class="pipe-step-label">Download GLB</div>
+        <div class="pipe-step-tool">model_urls.glb<br>server downloads immediately</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-mesh">
+        <div class="pipe-step-num">04</div>
+        <div class="pipe-step-label">Auto-Rig</div>
+        <div class="pipe-step-tool">POST /meshy/rigging<br>height_meters: 1.8</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-mesh">
+        <div class="pipe-step-num">05</div>
+        <div class="pipe-step-label">Upload to R2</div>
+        <div class="pipe-step-tool">Cloudflare R2<br>permanent storage</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-mesh">
+        <div class="pipe-step-num">06</div>
+        <div class="pipe-step-label">Load in Viewer</div>
+        <div class="pipe-step-tool">Three.js GLTFLoader<br>scene renders GLB</div>
+      </div>
+    </div>
+
+    <div class="flow-row" style="margin-top:16px;">
+      <div class="node c-mesh bg-mesh">
+        <div class="node-type c-mesh">3D Generation</div>
+        <div class="node-title">Meshy image-to-3D</div>
+        <div class="node-desc">Converts approved front-view concept PNG into a full 3D mesh with PBR textures. Always request is_a_t_pose: true for rigging compatibility.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Meshy Preview Mode</span>
+            <span class="tool-tier tier-cheap">BUDGET</span>
+            <span class="tool-cost">$0.20/model</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Meshy Refine Mode</span>
+            <span class="tool-tier tier-premium">PREMIUM</span>
+            <span class="tool-cost">$0.80/model</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-mesh bg-mesh">
+        <div class="node-type c-mesh">Auto-Rigging</div>
+        <div class="node-title">Meshy Rigging API</div>
+        <div class="node-desc">Attaches a humanoid skeleton to the generated mesh. Imperfect but sufficient — we only need bone names to exist for bone parenting to work. Assets expire in 3 days — download immediately.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Meshy /rigging</span>
+            <span class="tool-tier tier-cheap">INCLUDED</span>
+            <span class="tool-cost">~$0.10</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">⚠ Expires in 3 days</span>
+            <span class="tool-tier tier-premium">SAVE TO R2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-mesh bg-mesh">
+        <div class="node-type c-mesh">Fallback</div>
+        <div class="node-title">text-to-3D Fallback</div>
+        <div class="node-desc">If image-to-3D fails (bad image, low detail), fall back to text-to-3D using the original text prompt. Lower fidelity but always succeeds.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Meshy text-to-3D</span>
+            <span class="tool-tier tier-cheap">FALLBACK</span>
+            <span class="tool-cost">$0.20/model</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note c-mesh">
+      <strong>Critical:</strong> Download the GLB from Meshy to your R2 storage the moment it's ready. Meshy deletes all assets after 3 days — if you don't save it, the user's character is gone forever.
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 5 — 3D VIEWER / LIVE RENDERING -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <div class="section-label c-edit">LIVE 3D RENDERING — THREE.JS</div>
+      <div class="section-divider"></div>
+      <div class="section-badge c-edit">BROWSER · NO API · WebGL</div>
+    </div>
+
+    <div class="flow-row">
+      <div class="node c-edit bg-edit">
+        <div class="node-type c-edit">Scene Setup</div>
+        <div class="node-title">Three.js Scene</div>
+        <div class="node-desc">WebGL renderer in browser. Renders the GLB model in real time at 60fps. Camera, lighting, shadows all handled client-side. Zero server involvement.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Three.js r160+</span>
+            <span class="tool-tier tier-free">FREE · OSS</span>
+            <span class="tool-cost">$0</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">GLTFLoader</span>
+            <span class="tool-tier tier-free">INCLUDED</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">OrbitControls</span>
+            <span class="tool-tier tier-free">INCLUDED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">+</div>
+
+      <div class="node c-edit bg-edit">
+        <div class="node-type c-edit">Bone Parenting</div>
+        <div class="node-title">Instant Part Swaps</div>
+        <div class="node-desc">Weapons/helmets/shields parented directly to skeleton bones. swapWeapon() removes old mesh, adds new one, rebinds to bone. Completes in one render frame — 16ms.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Three.js Skeleton</span>
+            <span class="tool-tier tier-free">FREE</span>
+            <span class="tool-cost">16ms swap</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">getBoneByName()</span>
+            <span class="tool-tier tier-free">BUILT-IN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">+</div>
+
+      <div class="node c-edit bg-edit">
+        <div class="node-type c-edit">Raycasting</div>
+        <div class="node-title">Click-to-Select Body Zones</div>
+        <div class="node-desc">User clicks directly on the 3D model. Raycast detects which mesh face was hit, maps face to nearest bone, opens edit panel for that body zone. Fast via BVH acceleration.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">three-mesh-bvh</span>
+            <span class="tool-tier tier-free">FREE · OSS</span>
+            <span class="tool-cost">$0</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Three.js Raycaster</span>
+            <span class="tool-tier tier-free">BUILT-IN</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prefetch note -->
+    <div class="note c-edit" style="margin-top:12px;">
+      <strong>Prefetch strategy:</strong> When a user opens the Weapons tab → all 20 weapon GLBs are fetched from CDN and cached in browser memory. Swap is instant because the mesh was already loaded before the click.
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 5b — PARTS EDIT MODES (3 speeds) -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">05b</div>
+      <div class="section-label c-edit">3D EDIT MODES — 3 SPEED TIERS</div>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="branch-container three-col">
+
+      <!-- Tier 1 -->
+      <div>
+        <div class="branch-label">TIER 1 — 16ms</div>
+        <div class="node c-edit bg-edit" style="border-top-width:3px;">
+          <div class="node-type c-edit">Instant</div>
+          <div class="node-title">Library Part Swap</div>
+          <div class="node-desc">Pre-built weapons/helmets from the CDN library. GLB already in memory from prefetch. Bone parent swap — no server call at all.</div>
+          <div class="tool-row">
+            <div class="tool-pill">
+              <span class="tool-name">Three.js bone.add()</span>
+              <span class="tool-tier tier-free">NO API</span>
+              <span class="tool-cost">$0</span>
+            </div>
+            <div class="tool-pill">
+              <span class="tool-name">Cloudflare R2 CDN</span>
+              <span class="tool-tier tier-free">PREFETCHED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tier 2 -->
+      <div>
+        <div class="branch-label">TIER 2 — ~30s</div>
+        <div class="node c-mesh bg-mesh" style="border-top-width:3px;">
+          <div class="node-type c-mesh">API Call</div>
+          <div class="node-title">Retexture / Material Change</div>
+          <div class="node-desc">User wants to change armor color, material style, or surface look. Sends the model GLB + retexture prompt to Meshy. Returns a re-textured version. No mesh change.</div>
+          <div class="tool-row">
+            <div class="tool-pill">
+              <span class="tool-name">Meshy /retexture</span>
+              <span class="tool-tier tier-cheap">BUDGET</span>
+              <span class="tool-cost">~$0.10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tier 3 -->
+      <div>
+        <div class="branch-label">TIER 3 — ~90s</div>
+        <div class="node c-mesh bg-mesh" style="border-top-width:3px;">
+          <div class="node-type c-mesh">Generate New</div>
+          <div class="node-title">Custom Part Forge</div>
+          <div class="node-desc">User describes a part not in library ("flaming sword with dragon hilt"). Full Meshy text-to-3D pipeline → bone parent to character. Part saved to community library for future users.</div>
+          <div class="tool-row">
+            <div class="tool-pill">
+              <span class="tool-name">Meshy text-to-3D</span>
+              <span class="tool-tier tier-cheap">BUDGET</span>
+              <span class="tool-cost">$0.20</span>
+            </div>
+            <div class="tool-pill">
+              <span class="tool-name">Auto bone-parent</span>
+              <span class="tool-tier tier-free">Three.js</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 6 — MESH VALIDATION (THICKNESS + REPAIR) -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <div class="section-label c-print">MESH VALIDATION — THICKNESS &amp; REPAIR</div>
+      <div class="section-divider"></div>
+      <div class="section-badge c-print">SERVER-SIDE · NODE.JS</div>
+    </div>
+
+    <!-- Thickness check pipeline -->
+    <div class="pipeline">
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">01</div>
+        <div class="pipe-step-label">Merge All Meshes</div>
+        <div class="pipe-step-tool">@gltf-transform/core<br>character + all parts → 1 mesh</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">02</div>
+        <div class="pipe-step-label">Watertight Check</div>
+        <div class="pipe-step-tool">Manifold WASM<br>find + fill holes</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">03</div>
+        <div class="pipe-step-label">Thickness Scan</div>
+        <div class="pipe-step-tool">three-mesh-bvh raycasting<br>flag faces &lt; 0.6mm</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">04</div>
+        <div class="pipe-step-label">Auto-Thicken</div>
+        <div class="pipe-step-tool">Manifold offsetMesh()<br>expand thin regions</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">05</div>
+        <div class="pipe-step-label">Add Base</div>
+        <div class="pipe-step-tool">Manifold cylinder()<br>boolean union</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">06</div>
+        <div class="pipe-step-label">Scale to DnD mm</div>
+        <div class="pipe-step-tool">Three.js scale matrix<br>eye level = 32mm</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">07</div>
+        <div class="pipe-step-label">Export STL</div>
+        <div class="pipe-step-tool">Three.js STLExporter<br>binary STL output</div>
+      </div>
+    </div>
+
+    <div class="flow-row" style="margin-top:16px;">
+      <div class="node c-print bg-print">
+        <div class="node-type c-print">Thickness Detection</div>
+        <div class="node-title">Ray Casting Scan</div>
+        <div class="node-desc">For every face in the mesh, cast a ray inward along the face normal. Measure distance to first opposite face hit. If distance &lt; 0.6mm → flag as thin. Sword tips, fingers, staff ends are most common failures.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">three-mesh-bvh</span>
+            <span class="tool-tier tier-free">FREE · OSS</span>
+            <span class="tool-cost">$0</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Manifold WASM</span>
+            <span class="tool-tier tier-free">FREE · OSS</span>
+            <span class="tool-cost">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-print bg-print">
+        <div class="node-type c-print">Auto Repair</div>
+        <div class="node-title">Thickening + Tip Capping</div>
+        <div class="node-desc">Thin walls: expand mesh outward by deficit amount using Manifold offsetMesh(). Tapered tips (sword, spear): detect zero-area tip cluster, cap with 0.6mm hemisphere. All automatic, no user action required.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Manifold offsetMesh()</span>
+            <span class="tool-tier tier-free">FREE</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">admesh (CLI)</span>
+            <span class="tool-tier tier-free">FREE · LINUX</span>
+            <span class="tool-cost">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-print bg-print">
+        <div class="node-type c-print">Base Attachment</div>
+        <div class="node-title">Programmatic Base Generation</div>
+        <div class="node-desc">Generate beveled cylinder matching chosen DnD scale. Detect foot bone positions → center base under feet. Boolean union base + character into single solid. Optionally engrave name/class on base rim.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Manifold cylinder()</span>
+            <span class="tool-tier tier-free">FREE</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Manifold union()</span>
+            <span class="tool-tier tier-free">BOOLEAN OP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note c-print">
+      <strong>Base sizes by scale:</strong> Small 22mm → 25mm base · Medium 32mm → 25mm base · Large 38mm → 32mm base · XL 45mm → 40mm base. All bases are 3mm height with 0.5mm bevel edge — standard D&D spec.
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 7 — PRINT FULFILLMENT -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <div class="section-label c-print">PAYMENT &amp; PRINT FULFILLMENT</div>
+      <div class="section-divider"></div>
+      <div class="section-badge c-print">STRIPE + JLCPCB</div>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">01</div>
+        <div class="pipe-step-label">Stripe Checkout</div>
+        <div class="pipe-step-tool">Payment intent created<br>2.9% + $0.30/tx</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">02</div>
+        <div class="pipe-step-label">Payment Confirmed</div>
+        <div class="pipe-step-tool">Stripe webhook<br>→ trigger order</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">03</div>
+        <div class="pipe-step-label">Upload STL</div>
+        <div class="pipe-step-tool">POST to JLCPCB<br>or Craftcloud API</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">04</div>
+        <div class="pipe-step-label">Order Confirmed</div>
+        <div class="pipe-step-tool">Save order_id<br>to PostgreSQL</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">05</div>
+        <div class="pipe-step-label">Poll Tracking</div>
+        <div class="pipe-step-tool">JLCPCB status API<br>every 6 hours</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step c-print">
+        <div class="pipe-step-num">06</div>
+        <div class="pipe-step-label">Email User</div>
+        <div class="pipe-step-tool">Resend / SendGrid<br>tracking link</div>
+      </div>
+    </div>
+
+    <div class="flow-row" style="margin-top:16px;">
+      <div class="node c-print bg-print">
+        <div class="node-type c-print">Payment</div>
+        <div class="node-title">Stripe</div>
+        <div class="node-desc">Handles PCI compliance, 3D Secure, refunds. Never touch card data. Webhook confirms payment before STL is submitted to print partner.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Stripe Checkout</span>
+            <span class="tool-tier tier-free">STANDARD</span>
+            <span class="tool-cost">2.9% + $0.30</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-print bg-print">
+        <div class="node-type c-print">Print Partner</div>
+        <div class="node-title">JLCPCB / Craftcloud</div>
+        <div class="node-desc">JLCPCB is primary — cheap resin, REST API, ships from Shenzhen. Craftcloud is fallback aggregator — routes to 50+ printers, good if JLCPCB API is unavailable.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">JLCPCB 3D Print API</span>
+            <span class="tool-tier tier-cheap">BUDGET</span>
+            <span class="tool-cost">~$5–15/mini</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Craftcloud API</span>
+            <span class="tool-tier tier-premium">FALLBACK</span>
+            <span class="tool-cost">~$15–30/mini</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-srv">
+        <div class="node-type c-srv">Transactional Email</div>
+        <div class="node-title">Order &amp; Tracking Emails</div>
+        <div class="node-desc">Confirmation on payment, production start, and shipping. Include tracking link. Cheap to run — free tiers are plenty for early stage.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">Resend</span>
+            <span class="tool-tier tier-cheap">BUDGET</span>
+            <span class="tool-cost">Free · 3k/mo</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">SendGrid</span>
+            <span class="tool-tier tier-premium">SCALE</span>
+            <span class="tool-cost">$19.95/mo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- COMMUNITY PARTS LIBRARY -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <div class="section-label c-edit">COMMUNITY PARTS LIBRARY — AUTO-CATALOGUE</div>
+      <div class="section-divider"></div>
+      <div class="section-badge c-edit">EVERY GENERATION SAVED</div>
+    </div>
+
+    <div class="flow-row">
+      <div class="node c-edit bg-edit">
+        <div class="node-type c-edit">Deduplication</div>
+        <div class="node-title">Similarity Check Before Generate</div>
+        <div class="node-desc">Before calling Meshy, embed the user's prompt as a vector and search existing library. If similarity &gt; 85% to an existing part, show it instead of generating. Saves API cost, instant for user.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">OpenAI text-embedding-3-small</span>
+            <span class="tool-tier tier-cheap">BUDGET</span>
+            <span class="tool-cost">$0.00002/query</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">pgvector (Postgres)</span>
+            <span class="tool-tier tier-free">FREE · OSS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-edit bg-edit">
+        <div class="node-type c-edit">Auto-Save</div>
+        <div class="node-title">Store Every New Part to Library</div>
+        <div class="node-desc">Any part that passes quality threshold (polygon count, clean normals, no errors) gets saved to community_parts table. Tagged automatically by Gemini. Status starts as "pending" — auto-approves after 24h if no flags.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">PostgreSQL</span>
+            <span class="tool-tier tier-free">FREE TIER</span>
+            <span class="tool-cost">$0 · Supabase</span>
+          </div>
+          <div class="tool-pill">
+            <span class="tool-name">Cloudflare R2</span>
+            <span class="tool-tier tier-free">$0 · 10GB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="node c-edit bg-edit">
+        <div class="node-type c-edit">Auto-Tagging</div>
+        <div class="node-title">Gemini Tags Each Part</div>
+        <div class="node-desc">After a part is generated, call Gemini with the prompt + a screenshot of the part. Returns JSON tags: category, style keywords, similar_to. Used for search and the "Trending" section.</div>
+        <div class="tool-row">
+          <div class="tool-pill">
+            <span class="tool-name">gemini-2.0-flash</span>
+            <span class="tool-tier tier-cheap">BUDGET</span>
+            <span class="tool-cost">$0.001/part</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- FULL TOOL REFERENCE TABLE -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">REF</div>
+      <div class="section-label" style="color:var(--text);">COMPLETE TOOL REFERENCE — BUDGET vs PREMIUM</div>
+      <div class="section-divider"></div>
+    </div>
+
+    <table class="cost-table">
+      <thead>
+        <tr>
+          <th>STEP</th>
+          <th>TASK</th>
+          <th>TOOL</th>
+          <th style="color:var(--cheap)">BUDGET MODEL</th>
+          <th style="color:var(--premium)">PREMIUM MODEL</th>
+          <th>COST / USE</th>
+          <th>RUNS ON</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-step">01 INPUT</td>
+          <td class="col-action">Text / image intake</td>
+          <td class="col-tool">Browser APIs</td>
+          <td class="col-cheap">FileReader + textarea</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">$0</td>
+          <td class="col-where">Browser</td>
+        </tr>
+        <tr>
+          <td class="col-step">01 PROXY</td>
+          <td class="col-action">API key protection + routing</td>
+          <td class="col-tool">Node.js + Express</td>
+          <td class="col-cheap">Hetzner CPX21</td>
+          <td class="col-prem">Railway / Fly.io</td>
+          <td class="col-cost">$8/mo</td>
+          <td class="col-where">Server</td>
+        </tr>
+        <tr>
+          <td class="col-step">02 IMAGE</td>
+          <td class="col-action">Generate concept art (4 views)</td>
+          <td class="col-tool">Google Gemini</td>
+          <td class="col-cheap">gemini-2.0-flash-exp</td>
+          <td class="col-prem">gemini-2.0-pro</td>
+          <td class="col-cost">$0.04–0.60/set</td>
+          <td class="col-where">Server → Gemini</td>
+        </tr>
+        <tr>
+          <td class="col-step">03 INPAINT</td>
+          <td class="col-action">Edit body zone on concept</td>
+          <td class="col-tool">Gemini / SD XL</td>
+          <td class="col-cheap">Stable Diffusion XL Inpaint</td>
+          <td class="col-prem">gemini-2.0-flash</td>
+          <td class="col-cost">$0.006–0.04/edit</td>
+          <td class="col-where">Server → API</td>
+        </tr>
+        <tr>
+          <td class="col-step">03 MASK</td>
+          <td class="col-action">Apply zone mask to image</td>
+          <td class="col-tool">sharp</td>
+          <td class="col-cheap">sharp (Node.js)</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">$0 · OSS</td>
+          <td class="col-where">Server</td>
+        </tr>
+        <tr>
+          <td class="col-step">04 3D GEN</td>
+          <td class="col-action">Image → 3D mesh + textures</td>
+          <td class="col-tool">Meshy AI</td>
+          <td class="col-cheap">Preview mode</td>
+          <td class="col-prem">Refine mode</td>
+          <td class="col-cost">$0.20–0.80/model</td>
+          <td class="col-where">Server → Meshy</td>
+        </tr>
+        <tr>
+          <td class="col-step">04 RIG</td>
+          <td class="col-action">Auto-rig skeleton to mesh</td>
+          <td class="col-tool">Meshy Rigging API</td>
+          <td class="col-cheap">Meshy /rigging</td>
+          <td class="col-prem">Mixamo (manual)</td>
+          <td class="col-cost">~$0.10</td>
+          <td class="col-where">Server → Meshy</td>
+        </tr>
+        <tr>
+          <td class="col-step">04 PARTS</td>
+          <td class="col-action">Rig parts library (admin, once)</td>
+          <td class="col-tool">Mixamo</td>
+          <td class="col-cheap">Mixamo free (manual)</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">$0 · 1hr work</td>
+          <td class="col-where">Admin browser</td>
+        </tr>
+        <tr>
+          <td class="col-step">05 RENDER</td>
+          <td class="col-action">Live 3D viewer, rotate, zoom</td>
+          <td class="col-tool">Three.js</td>
+          <td class="col-cheap">Three.js WebGL</td>
+          <td class="col-prem">Babylon.js (heavier)</td>
+          <td class="col-cost">$0 · OSS</td>
+          <td class="col-where">Browser · GPU</td>
+        </tr>
+        <tr>
+          <td class="col-step">05 SWAP</td>
+          <td class="col-action">Instant weapon/helmet swap</td>
+          <td class="col-tool">Three.js bones</td>
+          <td class="col-cheap">getBoneByName() + add()</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">$0 · 16ms</td>
+          <td class="col-where">Browser</td>
+        </tr>
+        <tr>
+          <td class="col-step">05 RAYCAST</td>
+          <td class="col-action">Click-to-select body zone</td>
+          <td class="col-tool">three-mesh-bvh</td>
+          <td class="col-cheap">three-mesh-bvh</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">$0 · OSS</td>
+          <td class="col-where">Browser</td>
+        </tr>
+        <tr>
+          <td class="col-step">05 RETEX</td>
+          <td class="col-action">Change armor color / material</td>
+          <td class="col-tool">Meshy Retexture</td>
+          <td class="col-cheap">Meshy /retexture</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">~$0.10</td>
+          <td class="col-where">Server → Meshy</td>
+        </tr>
+        <tr>
+          <td class="col-step">05 CUSTOM</td>
+          <td class="col-action">Generate custom part (~90s)</td>
+          <td class="col-tool">Meshy text-to-3D</td>
+          <td class="col-cheap">Preview mode</td>
+          <td class="col-prem">Refine mode</td>
+          <td class="col-cost">$0.20–0.80</td>
+          <td class="col-where">Server → Meshy</td>
+        </tr>
+        <tr>
+          <td class="col-step">06 MERGE</td>
+          <td class="col-action">Merge character + all parts</td>
+          <td class="col-tool">@gltf-transform</td>
+          <td class="col-cheap">@gltf-transform/core</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">$0 · OSS</td>
+          <td class="col-where">Server</td>
+        </tr>
+        <tr>
+          <td class="col-step">06 THICK</td>
+          <td class="col-action">Thickness scan + auto-thicken</td>
+          <td class="col-tool">Manifold + BVH</td>
+          <td class="col-cheap">Manifold WASM + three-mesh-bvh</td>
+          <td class="col-prem">Netfabb (cloud, paid)</td>
+          <td class="col-cost">$0 · OSS</td>
+          <td class="col-where">Server</td>
+        </tr>
+        <tr>
+          <td class="col-step">06 REPAIR</td>
+          <td class="col-action">Fix holes, bad normals</td>
+          <td class="col-tool">admesh + Manifold</td>
+          <td class="col-cheap">admesh CLI</td>
+          <td class="col-prem">Materialise Magics</td>
+          <td class="col-cost">$0 · OSS</td>
+          <td class="col-where">Server</td>
+        </tr>
+        <tr>
+          <td class="col-step">06 BASE</td>
+          <td class="col-action">Add DnD base + boolean union</td>
+          <td class="col-tool">Manifold</td>
+          <td class="col-cheap">Manifold cylinder() + union()</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">$0 · OSS</td>
+          <td class="col-where">Server</td>
+        </tr>
+        <tr>
+          <td class="col-step">06 SCALE</td>
+          <td class="col-action">Scale to DnD mm dimensions</td>
+          <td class="col-tool">Three.js / Manifold</td>
+          <td class="col-cheap">Matrix4 scale transform</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">$0</td>
+          <td class="col-where">Server</td>
+        </tr>
+        <tr>
+          <td class="col-step">06 EXPORT</td>
+          <td class="col-action">Export final STL</td>
+          <td class="col-tool">Three.js STLExporter</td>
+          <td class="col-cheap">STLExporter (binary)</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">$0</td>
+          <td class="col-where">Server</td>
+        </tr>
+        <tr>
+          <td class="col-step">07 PAY</td>
+          <td class="col-action">Accept payment</td>
+          <td class="col-tool">Stripe</td>
+          <td class="col-cheap">Stripe Checkout</td>
+          <td class="col-prem">—</td>
+          <td class="col-cost">2.9% + $0.30</td>
+          <td class="col-where">Server → Stripe</td>
+        </tr>
+        <tr>
+          <td class="col-step">07 PRINT</td>
+          <td class="col-action">Submit STL for resin print</td>
+          <td class="col-tool">JLCPCB API</td>
+          <td class="col-cheap">JLCPCB 3D Print</td>
+          <td class="col-prem">Craftcloud / Xometry</td>
+          <td class="col-cost">$5–15/mini</td>
+          <td class="col-where">Server → JLCPCB</td>
+        </tr>
+        <tr>
+          <td class="col-step">07 EMAIL</td>
+          <td class="col-action">Order + tracking emails</td>
+          <td class="col-tool">Resend / SendGrid</td>
+          <td class="col-cheap">Resend (3k/mo free)</td>
+          <td class="col-prem">SendGrid $19.95/mo</td>
+          <td class="col-cost">$0–20/mo</td>
+          <td class="col-where">Server → Email</td>
+        </tr>
+        <tr>
+          <td class="col-step">08 DB</td>
+          <td class="col-action">Store users, parts, orders</td>
+          <td class="col-tool">PostgreSQL</td>
+          <td class="col-cheap">Supabase free (500MB)</td>
+          <td class="col-prem">Neon / RDS</td>
+          <td class="col-cost">$0–25/mo</td>
+          <td class="col-where">Cloud DB</td>
+        </tr>
+        <tr>
+          <td class="col-step">08 CDN</td>
+          <td class="col-action">Serve GLB parts library</td>
+          <td class="col-tool">Cloudflare R2</td>
+          <td class="col-cheap">R2 (10GB free)</td>
+          <td class="col-prem">AWS S3 + CloudFront</td>
+          <td class="col-cost">$0–5/mo</td>
+          <td class="col-where">CDN</td>
+        </tr>
+        <tr>
+          <td class="col-step">08 DEDUP</td>
+          <td class="col-action">Part similarity search</td>
+          <td class="col-tool">pgvector + embeddings</td>
+          <td class="col-cheap">text-embedding-3-small</td>
+          <td class="col-prem">text-embedding-3-large</td>
+          <td class="col-cost">~$0.00002/q</td>
+          <td class="col-where">Server → OpenAI</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- MONTHLY COST SUMMARY -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-num">$$$</div>
+      <div class="section-label" style="color:var(--print);">TOTAL MONTHLY COST ESTIMATE</div>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="branch-container two-col">
+      <div class="node-full c-edit bg-edit">
+        <div class="node-title">Budget Stack — Early Stage (0–500 users)</div>
+        <div class="tool-row" style="margin-top:12px;">
+          <div class="tool-pill"><span class="tool-name">Hetzner VPS (server)</span><span class="tool-cost">$8/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">Supabase PostgreSQL</span><span class="tool-cost">$0/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">Cloudflare R2 storage</span><span class="tool-cost">$0–5/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">Gemini API (~200 users)</span><span class="tool-cost">$8/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">Meshy API (~200 models)</span><span class="tool-cost">$40/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">Resend email</span><span class="tool-cost">$0/mo</span></div>
+          <div class="tool-pill">
+            <span class="tool-name" style="font-weight:700;color:var(--edit);">TOTAL</span>
+            <span class="tool-cost" style="color:var(--edit);font-weight:700;">~$56/mo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="node-full c-print bg-print">
+        <div class="node-title">Premium Stack — Growth Stage (1k–5k users)</div>
+        <div class="tool-row" style="margin-top:12px;">
+          <div class="tool-pill"><span class="tool-name">Hetzner CX41 (4 vCPU)</span><span class="tool-cost">$22/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">Neon PostgreSQL (Pro)</span><span class="tool-cost">$19/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">Cloudflare R2 (100GB)</span><span class="tool-cost">$15/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">Gemini Pro API</span><span class="tool-cost">$80/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">Meshy API (~1000 models)</span><span class="tool-cost">$200/mo</span></div>
+          <div class="tool-pill"><span class="tool-name">SendGrid email</span><span class="tool-cost">$20/mo</span></div>
+          <div class="tool-pill">
+            <span class="tool-name" style="font-weight:700;color:var(--print);">TOTAL</span>
+            <span class="tool-cost" style="color:var(--print);font-weight:700;">~$356/mo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note" style="border-color:var(--print); margin-top:16px; color:var(--text);">
+      <strong style="color:var(--print);">Revenue math at 500 users / 10% conversion:</strong> 50 prints × $21.49 avg = $1,074 revenue vs $56 infra cost. Margin: ~94% before Meshy generation costs (~$0.30/character). At scale the community parts library compounds — each part generated once is served free forever after.
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

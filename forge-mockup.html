@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniForge — Bring Your Character to Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080608;
+    --deep: #0e0b0f;
+    --surface: #161018;
+    --card: #1e1521;
+    --border: #2e1f35;
+    --ember: #ff6a1a;
+    --ember-dim: #c4490d;
+    --gold: #d4a843;
+    --gold-dim: #8a6820;
+    --rune: #9b5de5;
+    --rune-dim: #5c2d99;
+    --steel: #8ca3b8;
+    --mist: #c5b8d4;
+    --text: #e8dff2;
+    --text-dim: #8a7a9b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.6;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: linear-gradient(180deg, rgba(8,6,8,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-shadow: 0 0 30px rgba(212,168,67,0.4);
+  }
+
+  .nav-logo span { color: var(--ember); }
+
+  .nav-steps {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .nav-step {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .nav-step.active {
+    border-color: var(--ember);
+    color: var(--ember);
+    box-shadow: 0 0 12px rgba(255,106,26,0.3);
+  }
+
+  .nav-step.done {
+    border-color: var(--gold-dim);
+    background: rgba(212,168,67,0.1);
+    color: var(--gold);
+  }
+
+  .nav-step-line {
+    width: 20px; height: 1px;
+    background: var(--border);
+  }
+
+  .nav-cta {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--black);
+    background: linear-gradient(135deg, var(--gold), var(--ember));
+    border: none;
+    padding: 10px 24px;
+    cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 60%, rgba(255,106,26,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(155,93,229,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 80% 20%, rgba(212,168,67,0.05) 0%, transparent 60%);
+  }
+
+  .hero-rune {
+    position: absolute;
+    font-size: 300px;
+    font-family: 'Cinzel Decorative', serif;
+    color: rgba(255,106,26,0.03);
+    font-weight: 900;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -20px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ember);
+    border: 1px solid rgba(255,106,26,0.3);
+    padding: 7px 18px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--ember);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .hero h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(40px, 7vw, 80px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .hero h1 .accent { color: var(--ember); }
+  .hero h1 .gold { color: var(--gold); }
+
+  .hero-sub {
+    font-size: 20px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--text-dim);
+    max-width: 500px;
+    margin: 0 auto 48px;
+    position: relative;
+  }
+
+  .hero-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: relative;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .flow-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 24px;
+    background: rgba(30,21,33,0.7);
+    border: 1px solid var(--border);
+    min-width: 130px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .flow-item:hover {
+    border-color: var(--ember-dim);
+    background: rgba(255,106,26,0.05);
+    transform: translateY(-2px);
+  }
+
+  .flow-item .flow-num {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--ember);
+    opacity: 0.7;
+  }
+
+  .flow-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .flow-item .flow-label {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--mist);
+    text-align: center;
+  }
+
+  .flow-arrow {
+    font-size: 14px;
+    color: var(--border);
+    padding: 0 4px;
+    margin-top: -20px;
+  }
+
+  /* ─── SECTION SHARED ─── */
+  section {
+    padding: 100px 0;
+    position: relative;
+  }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  .section-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-tag::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--ember);
+  }
+
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(26px, 3.5vw, 42px);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .section-title .em { color: var(--ember); }
+  .section-title .gd { color: var(--gold); }
+
+  .section-desc {
+    font-size: 17px;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--text-dim);
+    max-width: 500px;
+    margin-bottom: 48px;
+  }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+  }
+
+  /* ─── STEP 1: TEXT INPUT ─── */
+  .step1 { background: var(--deep); }
+
+  .input-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .input-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--ember), var(--gold), var(--rune));
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .input-label {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  .dummy-textarea {
+    width: 100%;
+    min-height: 140px;
+    background: rgba(8,6,8,0.6);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 16px;
+    color: var(--text);
+    font-family: 'Crimson Pro', serif;
+    font-size: 15px;
+    line-height: 1.7;
+    resize: none;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .dummy-textarea:focus { border-color: var(--ember-dim); }
+
+  .dummy-textarea.filled { color: var(--mist); }
+
+  .prompt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .chip {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--steel);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chip:hover, .chip.active {
+    border-color: var(--rune-dim);
+    color: var(--rune);
+    background: rgba(155,93,229,0.05);
+  }
+
+  .upload-zone {
+    border: 1.5px dashed var(--border);
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: rgba(8,6,8,0.4);
+  }
+
+  .upload-zone:hover {
+    border-color: var(--gold-dim);
+    background: rgba(212,168,67,0.03);
+  }
+
+  .upload-icon { font-size: 32px; opacity: 0.5; }
+
+  .upload-text {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  .upload-sub { font-size: 12px; color: var(--text-dim); opacity: 0.6; font-style: italic; }
+
+  .btn-forge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--black);
+    background: linear-gradient(135deg, var(--gold) 0%, var(--ember) 100%);
+    border: none;
+    padding: 16px 36px;
+    cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    margin-top: 28px;
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(255,106,26,0.2);
+  }
+
+  .btn-forge:hover {
+    box-shadow: 0 0 50px rgba(255,106,26,0.4);
+    transform: translateY(-1px);
+  }
+
+  /* concept output */
+  .concept-output {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 48px;
+    align-items: start;
+  }
+
+  .concept-image-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .concept-placeholder {
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 100%, rgba(255,106,26,0.12) 0%, transparent 60%),
+      linear-gradient(180deg, var(--surface) 0%, rgba(14,11,15,0.5) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dummy-character {
+    width: 140px;
+    opacity: 0.6;
+  }
+
+  /* SVG dummy character */
+  .char-silhouette {
+    fill: none;
+    stroke: var(--ember);
+    stroke-width: 1.5;
+    opacity: 0.7;
+  }
+
+  .concept-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .concept-info-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--gold);
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 1.5s infinite;
+  }
+
+  .btn-sm {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    transition: all 0.2s;
+  }
+
+  .btn-sm.primary { background: var(--ember); color: var(--black); }
+  .btn-sm.secondary { background: transparent; color: var(--text-dim); border: 1px solid var(--border); clip-path: none; }
+  .btn-sm.secondary:hover { border-color: var(--text-dim); color: var(--text); }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ─── STEP 2: 4-SIDE VIEW ─── */
+  .step2 { background: var(--black); }
+
+  .four-view {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    margin-top: 10px;
+  }
+
+  .view-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    aspect-ratio: 2/3;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .view-panel:hover {
+    border-color: var(--ember-dim);
+    z-index: 2;
+    transform: scale(1.02);
+  }
+
+  .view-panel.active { border-color: var(--ember); box-shadow: 0 0 20px rgba(255,106,26,0.15); }
+
+  .view-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 10px 12px 6px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .view-label .regenerate {
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0.4;
+    transition: opacity 0.2s;
+  }
+
+  .view-panel:hover .regenerate { opacity: 0.9; }
+
+  .view-img {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 90%, rgba(255,106,26,0.07) 0%, transparent 70%);
+  }
+
+  .view-consistency {
+    padding: 8px 12px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-top: 1px solid var(--border);
+    color: var(--gold);
+  }
+
+  .consistency-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+
+  /* ─── STEP 3: ZONE EDITING ─── */
+  .step3 { background: var(--deep); }
+
+  .zone-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr 300px;
+    gap: 3px;
+    margin-top: 10px;
+  }
+
+  .zone-sidebar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .zone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 16px;
+  }
+
+  .zone-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .zone-btn:hover {
+    border-color: var(--border);
+    color: var(--text);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .zone-btn.active {
+    border-color: var(--ember-dim);
+    color: var(--ember);
+    background: rgba(255,106,26,0.05);
+  }
+
+  .zone-btn .zone-icon { font-size: 18px; width: 24px; text-align: center; }
+
+  .zone-center {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 500px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .zone-overlay-hint {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .highlight-zone {
+    position: absolute;
+    background: rgba(255,106,26,0.12);
+    border: 1.5px solid rgba(255,106,26,0.5);
+    border-radius: 4px;
+    animation: zoneGlow 2s ease-in-out infinite;
+  }
+
+  @keyframes zoneGlow {
+    0%, 100% { box-shadow: 0 0 8px rgba(255,106,26,0.2); }
+    50% { box-shadow: 0 0 20px rgba(255,106,26,0.4); }
+  }
+
+  .zone-edit-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .edit-option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .edit-option {
+    padding: 10px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .edit-option:hover, .edit-option.active {
+    border-color: var(--rune-dim);
+    color: var(--rune);
+    background: rgba(155,93,229,0.06);
+  }
+
+  .edit-option .opt-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+  /* ─── STEP 4: 3D GENERATION ─── */
+  .step4 { background: var(--black); }
+
+  .gen-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 3px;
+    margin-top: 10px;
+  }
+
+  .gen-viewer {
+    background: var(--card);
+    border: 1px solid var(--border);
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gen-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 50% 50% at 50% 60%, rgba(155,93,229,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 40% at 50% 90%, rgba(255,106,26,0.06) 0%, transparent 60%);
+  }
+
+  .gen-progress-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .gen-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    border-top-color: var(--ember);
+    border-right-color: var(--gold);
+    animation: spin 3s linear infinite;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .gen-ring-inner {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    border-bottom-color: var(--rune);
+    animation: spin 2s linear infinite reverse;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gen-pct {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    position: absolute;
+    animation: none !important;
+    border: none !important;
+  }
+
+  .gen-status {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .gen-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 220px;
+  }
+
+  .gen-step-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+  }
+
+  .gen-step-item.done { color: var(--gold); }
+  .gen-step-item.active { color: var(--ember); }
+
+  .gen-step-icon { font-size: 14px; width: 20px; text-align: center; }
+
+  /* Also show complete 3D model state */
+  .model-3d-dummy {
+    width: 200px;
+    opacity: 0.85;
+  }
+
+  .gen-sidebar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .info-block { display: flex; flex-direction: column; gap: 8px; }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(46,31,53,0.5);
+    font-size: 13px;
+  }
+
+  .info-row .key { color: var(--text-dim); font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 1px; }
+  .info-row .val { color: var(--mist); font-weight: 600; }
+
+  .progress-bar-wrap {
+    background: var(--surface);
+    height: 4px;
+    border-radius: 0;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ember), var(--gold));
+    width: 67%;
+    transition: width 0.5s;
+  }
+
+  /* ─── STEP 5: 3D EDITOR ─── */
+  .step5 { background: var(--deep); }
+
+  .editor-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr 260px;
+    gap: 3px;
+    margin-top: 10px;
+  }
+
+  .editor-left {
+    background: var(--card);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .parts-cat-tab {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cat-btn {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+  }
+
+  .cat-btn:hover { background: rgba(255,255,255,0.02); color: var(--text); }
+  .cat-btn.active { color: var(--ember); background: rgba(255,106,26,0.05); border-left: 2px solid var(--ember); }
+  .cat-btn .cat-icon { font-size: 16px; }
+  .cat-count {
+    margin-left: auto;
+    font-size: 10px;
+    background: var(--surface);
+    padding: 2px 7px;
+    border-radius: 10px;
+    color: var(--text-dim);
+  }
+
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    padding: 16px;
+  }
+
+  .part-thumb {
+    aspect-ratio: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .part-thumb:hover {
+    border-color: var(--ember-dim);
+    background: rgba(255,106,26,0.05);
+  }
+
+  .part-thumb.equipped {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(212,168,67,0.2);
+  }
+
+  .part-thumb .equipped-dot {
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .editor-viewport {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    min-height: 520px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .viewport-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 80%, rgba(255,106,26,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 40% at 50% 100%, rgba(155,93,229,0.04) 0%, transparent 60%);
+  }
+
+  .viewport-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(46,31,53,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(46,31,53,0.3) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.5;
+  }
+
+  .viewport-controls {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+  }
+
+  .vc-btn {
+    width: 36px; height: 36px;
+    background: rgba(14,11,15,0.8);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .vc-btn:hover { border-color: var(--ember-dim); color: var(--ember); }
+
+  .viewport-hint {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    opacity: 0.5;
+  }
+
+  .editor-right {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+  }
+
+  .tweak-group { display: flex; flex-direction: column; gap: 10px; }
+
+  .tweak-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .slider-row span:first-child { width: 20px; }
+  .slider-row span:last-child { width: 30px; text-align: right; font-size: 11px; color: var(--ember); }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 2px;
+    background: var(--border);
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px; height: 12px;
+    background: var(--ember);
+    border-radius: 0;
+    cursor: pointer;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  }
+
+  .speed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 5px 10px;
+    border: 1px solid;
+    align-self: flex-start;
+  }
+
+  .speed-badge.instant { color: var(--gold); border-color: rgba(212,168,67,0.3); background: rgba(212,168,67,0.05); }
+  .speed-badge.fast { color: var(--steel); border-color: rgba(140,163,184,0.3); }
+
+  .custom-forge-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px;
+    position: relative;
+  }
+
+  .custom-forge-box::before {
+    content: 'CUSTOM';
+    position: absolute;
+    top: -8px;
+    left: 12px;
+    font-family: 'Cinzel', serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--rune);
+    background: var(--card);
+    padding: 0 6px;
+  }
+
+  /* ─── STEP 6: PRINT ─── */
+  .step6 { background: var(--black); }
+
+  .print-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 10px;
+  }
+
+  .scale-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .scale-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .scale-card:hover { border-color: var(--ember-dim); }
+
+  .scale-card.selected {
+    border-color: var(--ember);
+    background: rgba(255,106,26,0.05);
+    box-shadow: 0 0 20px rgba(255,106,26,0.1);
+  }
+
+  .scale-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px; right: 12px;
+    color: var(--ember);
+    font-size: 14px;
+  }
+
+  .scale-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .scale-mm {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--ember);
+    margin-bottom: 6px;
+  }
+
+  .scale-desc { font-size: 12px; color: var(--text-dim); font-style: italic; }
+
+  .material-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .mat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mat-card:hover { border-color: var(--gold-dim); }
+
+  .mat-card.selected {
+    border-color: var(--gold);
+    background: rgba(212,168,67,0.04);
+  }
+
+  .mat-icon { font-size: 24px; }
+
+  .mat-info { flex: 1; }
+
+  .mat-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 1px;
+  }
+
+  .mat-detail { font-size: 12px; color: var(--text-dim); font-style: italic; }
+
+  .mat-price {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .print-summary {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .print-summary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--ember));
+  }
+
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(46,31,53,0.5);
+    font-size: 14px;
+  }
+
+  .summary-line .sk { color: var(--text-dim); }
+  .summary-line .sv { color: var(--mist); font-weight: 600; }
+
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 0 0;
+    align-items: baseline;
+  }
+
+  .total-label {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .total-price {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .validation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .val-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .val-item.ok { color: #5db87a; }
+  .val-item.warn { color: var(--gold); }
+
+  .val-icon { font-size: 15px; }
+
+  .jlcpcb-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: rgba(212,168,67,0.04);
+    border: 1px solid rgba(212,168,67,0.2);
+    margin-top: 20px;
+  }
+
+  .jlcpcb-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  .jlcpcb-info { font-size: 12px; color: var(--text-dim); font-style: italic; }
+
+  .btn-order {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--black);
+    background: linear-gradient(135deg, var(--gold) 0%, var(--ember) 100%);
+    border: none;
+    padding: 20px 40px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 24px;
+    clip-path: polygon(14px 0%, 100% 0%, calc(100% - 14px) 100%, 0% 100%);
+    transition: all 0.3s;
+    box-shadow: 0 0 40px rgba(255,106,26,0.2);
+    font-size: 14px;
+  }
+
+  .btn-order:hover {
+    box-shadow: 0 0 60px rgba(255,106,26,0.4);
+    transform: translateY(-2px);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 60px 48px 40px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    background: var(--deep);
+  }
+
+  .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .footer-logo span { color: var(--ember); }
+  .footer-sub { font-size: 14px; color: var(--text-dim); font-style: italic; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up { animation: fadeUp 0.6s ease forwards; }
+
+  section .section-inner { animation: fadeUp 0.6s ease both; }
+
+  /* ─── VIEWS ACTION BAR ─── */
+  .views-action-bar {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .views-actions-left {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .view-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    border: 1.5px solid;
+    background: transparent;
+    cursor: pointer;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: all 0.25s;
+    text-align: left;
+  }
+
+  .view-action-btn .vab-icon {
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .vab-text { display: flex; flex-direction: column; gap: 2px; }
+
+  .vab-label {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .vab-sub {
+    font-family: 'Crimson Pro', serif;
+    font-size: 12px;
+    font-style: italic;
+    opacity: 0.7;
+    line-height: 1;
+  }
+
+  /* Approve — gold */
+  .view-action-btn.approve {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .view-action-btn.approve:hover {
+    background: rgba(212,168,67,0.1);
+    box-shadow: 0 0 24px rgba(212,168,67,0.2);
+    transform: translateY(-2px);
+  }
+
+  /* Advance Edits — ember/rune gradient */
+  .view-action-btn.advance {
+    border-color: var(--ember);
+    color: var(--ember);
+    background: rgba(255,106,26,0.04);
+  }
+  .view-action-btn.advance:hover {
+    background: rgba(255,106,26,0.1);
+    box-shadow: 0 0 28px rgba(255,106,26,0.25);
+    transform: translateY(-2px);
+  }
+  .view-action-btn.advance.active-state {
+    background: linear-gradient(135deg, rgba(255,106,26,0.15), rgba(155,93,229,0.1));
+    border-color: var(--rune);
+    color: var(--rune);
+    box-shadow: 0 0 30px rgba(155,93,229,0.2);
+  }
+
+  /* Regenerate — steel/muted */
+  .view-action-btn.regen {
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+  .view-action-btn.regen:hover {
+    border-color: var(--steel);
+    color: var(--steel);
+    transform: translateY(-2px);
+  }
+  .view-action-btn.regen:hover .vab-icon { animation: spinOnce 0.5s ease; }
+
+  @keyframes spinOnce { to { transform: rotate(360deg); } }
+
+  .views-hint {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    opacity: 0.6;
+    font-style: italic;
+  }
+
+  /* ─── STEP 3 REVEAL ─── */
+  .step3 {
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .step3.hidden-zone {
+    opacity: 0.25;
+    pointer-events: none;
+    filter: blur(2px);
+  }
+
+  .step3.revealed {
+    opacity: 1;
+    pointer-events: all;
+    filter: none;
+    animation: sectionReveal 0.6s ease both;
+  }
+
+  @keyframes sectionReveal {
+    from { opacity: 0.2; transform: translateY(16px); filter: blur(3px); }
+    to   { opacity: 1;   transform: translateY(0);    filter: none; }
+  }
+
+  .step3-unlock-banner {
+    display: none;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 24px;
+    background: linear-gradient(90deg, rgba(255,106,26,0.08), rgba(155,93,229,0.06));
+    border: 1px solid rgba(255,106,26,0.3);
+    margin-bottom: 32px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .step3-unlock-banner.show { display: flex; }
+
+  .unlock-icon { font-size: 20px; }
+
+  .unlock-text {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--ember);
+    text-transform: uppercase;
+  }
+
+  .unlock-sub {
+    font-family: 'Crimson Pro', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--text-dim);
+  }
+
+  .branch-btn.back-edits { border-color: var(--border); }
+  .branch-btn.back-edits::before { background: radial-gradient(ellipse at 50% 100%, rgba(140,163,184,0.08), transparent 70%); }
+  .branch-btn.back-edits:hover { border-color: var(--steel); box-shadow: 0 0 20px rgba(140,163,184,0.1); }
+  .branch-btn.back-edits:hover::before { opacity: 1; }
+  .branch-btn.back-edits .bb-icon { color: var(--steel); font-size: 28px; }
+  .branch-btn.back-edits .bb-label { color: var(--steel); }
+
+  /* ── Step 3 bottom side-view scroller ── */
+  .sideview-strip-wrap {
+    margin-top: 20px;
+    position: relative;
+  }
+
+  .sideview-strip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .sideview-strip-title {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sideview-strip-title::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--border);
+  }
+
+  .sideview-strip-hint {
+    font-family: 'Crimson Pro', serif;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--text-dim);
+    opacity: 0.6;
+  }
+
+  .sideview-scroller-outer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* fade edges */
+  .sideview-scroller-outer::before,
+  .sideview-scroller-outer::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 20px;
+    width: 60px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .sideview-scroller-outer::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--deep), transparent);
+  }
+  .sideview-scroller-outer::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--deep), transparent);
+  }
+
+  .sideview-scroll-track {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 0 14px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ember-dim) var(--surface);
+    cursor: grab;
+  }
+
+  .sideview-scroll-track:active { cursor: grabbing; }
+
+  .sideview-scroll-track::-webkit-scrollbar {
+    height: 4px;
+  }
+  .sideview-scroll-track::-webkit-scrollbar-track {
+    background: var(--surface);
+    border-radius: 0;
+  }
+  .sideview-scroll-track::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, var(--ember-dim), var(--gold-dim));
+    border-radius: 0;
+  }
+
+  .sideview-card {
+    flex: 0 0 200px;
+    scroll-snap-align: start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+  }
+
+  .sideview-card:hover {
+    border-color: var(--ember-dim);
+    transform: translateY(-2px);
+  }
+
+  .sideview-card.active-view {
+    border-color: var(--ember);
+    box-shadow: 0 0 18px rgba(255,106,26,0.18);
+  }
+
+  .sideview-card.active-view::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--ember), var(--gold));
+  }
+
+  .sideview-card-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 8px 12px 6px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .sideview-card.active-view .sideview-card-label { color: var(--ember); }
+
+  .sideview-card-img {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 12px;
+    min-height: 140px;
+    background: radial-gradient(ellipse 70% 60% at 50% 90%, rgba(255,106,26,0.06) 0%, transparent 70%);
+  }
+
+  .sideview-card-footer {
+    padding: 6px 12px 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sideview-consistency {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    letter-spacing: 1px;
+  }
+
+  .sideview-reroll {
+    font-size: 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 2px 4px;
+  }
+  .sideview-reroll:hover { color: var(--ember); }
+
+  /* scroll arrow nav buttons */
+  .scroll-nav {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .scroll-nav-btn {
+    width: 28px; height: 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .scroll-nav-btn:hover { border-color: var(--ember-dim); color: var(--ember); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+
+  /* ── Step 4 completed state ── */
+  .gen-complete { display: none; flex-direction: column; align-items: center; gap: 28px; position: relative; z-index: 1; }
+  .gen-complete.show { display: flex; }
+  .gen-progress-wrap.hide { display: none; }
+
+  .complete-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 40px rgba(212,168,67,0.25);
+    animation: completePulse 2s ease-in-out infinite;
+  }
+  @keyframes completePulse {
+    0%,100% { box-shadow: 0 0 30px rgba(212,168,67,0.2); }
+    50%      { box-shadow: 0 0 60px rgba(212,168,67,0.45); }
+  }
+  .complete-icon { font-size: 48px; line-height: 1; }
+  .complete-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--gold);
+    text-align: center;
+  }
+  .complete-sub {
+    font-family: 'Crimson Pro', serif;
+    font-size: 15px; font-style: italic;
+    color: var(--text-dim); text-align: center;
+    max-width: 320px;
+  }
+
+  /* Branch buttons */
+  .branch-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  .branch-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 24px 28px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    transition: all 0.3s;
+    min-width: 180px;
+    position: relative;
+    overflow: hidden;
+  }
+  .branch-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .branch-btn:hover { transform: translateY(-3px); }
+
+  .branch-btn.edit-3d { border-color: var(--rune-dim); }
+  .branch-btn.edit-3d::before { background: radial-gradient(ellipse at 50% 100%, rgba(155,93,229,0.1), transparent 70%); }
+  .branch-btn.edit-3d:hover { border-color: var(--rune); box-shadow: 0 0 30px rgba(155,93,229,0.2); }
+  .branch-btn.edit-3d:hover::before { opacity: 1; }
+  .branch-btn.edit-3d .bb-icon { color: var(--rune); }
+
+  .branch-btn.preview-order { border-color: var(--gold-dim); }
+  .branch-btn.preview-order::before { background: radial-gradient(ellipse at 50% 100%, rgba(212,168,67,0.1), transparent 70%); }
+  .branch-btn.preview-order:hover { border-color: var(--gold); box-shadow: 0 0 30px rgba(212,168,67,0.2); }
+  .branch-btn.preview-order:hover::before { opacity: 1; }
+  .branch-btn.preview-order .bb-icon { color: var(--gold); }
+
+  .bb-icon { font-size: 32px; position: relative; z-index: 1; }
+  .bb-label {
+    font-family: 'Cinzel', serif; font-size: 12px;
+    font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase;
+    position: relative; z-index: 1;
+  }
+  .branch-btn.edit-3d .bb-label { color: var(--rune); }
+  .branch-btn.preview-order .bb-label { color: var(--gold); }
+  .bb-sub {
+    font-size: 12px; font-style: italic;
+    color: var(--text-dim); text-align: center;
+    position: relative; z-index: 1;
+  }
+
+  .branch-locked {
+    position: absolute; top: 8px; right: 10px;
+    font-size: 10px; color: var(--text-dim);
+    font-family: 'Cinzel', serif; letter-spacing: 1px;
+    opacity: 0.6;
+  }
+
+  /* ── Step 5 hidden by default ── */
+  .step5 {
+    transition: opacity 0.5s ease, filter 0.5s ease;
+  }
+  .step5.hidden-step {
+    opacity: 0.15;
+    pointer-events: none;
+    filter: blur(3px);
+  }
+  .step5.revealed-step {
+    opacity: 1; pointer-events: all; filter: none;
+    animation: sectionReveal 0.6s ease both;
+  }
+
+  /* ── Preview & Order section ── */
+  .step-preview {
+    background: var(--deep);
+    display: none;
+  }
+  .step-preview.show { display: block; }
+
+  .preview-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 3px;
+  }
+
+  .preview-viewer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    min-height: 500px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .preview-viewer-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 50% 70%, rgba(212,168,67,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 40% at 50% 100%, rgba(255,106,26,0.04) 0%, transparent 60%);
+  }
+
+  .preview-badge {
+    position: absolute; top: 16px; left: 16px;
+    font-family: 'Cinzel', serif; font-size: 10px;
+    font-weight: 700; letter-spacing: 2px;
+    color: var(--gold); border: 1px solid rgba(212,168,67,0.3);
+    padding: 5px 12px; background: rgba(8,6,8,0.7);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .preview-controls {
+    position: absolute; bottom: 16px; right: 16px;
+    display: flex; gap: 6px;
+  }
+
+  .preview-checkout {
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .checkout-top {
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(212,168,67,0.04), transparent);
+  }
+  .checkout-body { padding: 24px 28px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+  .checkout-mini-thumb {
+    width: 100%; aspect-ratio: 4/3;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 4px;
+    position: relative; overflow: hidden;
+  }
+  .checkout-mini-thumb .thumb-label {
+    position: absolute; bottom: 8px; left: 8px;
+    font-family: 'Cinzel', serif; font-size: 9px;
+    letter-spacing: 2px; color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .co-section-title {
+    font-family: 'Cinzel', serif; font-size: 10px;
+    font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--ember);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .co-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .co-scale-row { display: flex; gap: 6px; }
+  .co-scale-pill {
+    flex: 1; padding: 8px 4px; text-align: center;
+    background: var(--surface); border: 1px solid var(--border);
+    font-family: 'Cinzel', serif; font-size: 10px;
+    font-weight: 600; color: var(--text-dim);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .co-scale-pill:hover { border-color: var(--ember-dim); color: var(--ember); }
+  .co-scale-pill.selected { border-color: var(--ember); color: var(--ember); background: rgba(255,106,26,0.05); }
+  .co-scale-pill .pill-mm { display: block; font-size: 13px; font-weight: 700; }
+  .co-scale-pill .pill-name { display: block; font-size: 9px; opacity: 0.7; margin-top: 2px; }
+
+  .co-mat-row { display: flex; flex-direction: column; gap: 6px; }
+  .co-mat-opt {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .co-mat-opt:hover { border-color: var(--gold-dim); }
+  .co-mat-opt.selected { border-color: var(--gold); background: rgba(212,168,67,0.04); }
+  .co-mat-name { font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700; color: var(--text); flex: 1; }
+  .co-mat-price { font-family: 'Cinzel', serif; font-size: 14px; font-weight: 700; color: var(--gold); }
+
+  .co-total-row {
+    display: flex; justify-content: space-between;
+    align-items: baseline; padding: 16px 0 0;
+    border-top: 1px solid var(--border);
+  }
+  .co-total-label { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; color: var(--text-dim); }
+  .co-total-price { font-family: 'Cinzel Decorative', serif; font-size: 28px; font-weight: 700; color: var(--gold); }
+
+  .co-validation { display: flex; flex-direction: column; gap: 5px; }
+  .co-val-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .co-val-item.ok { color: #5db87a; }
+  .co-val-item.warn { color: var(--gold); }
+
+  .btn-checkout {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: 'Cinzel', serif; font-size: 13px;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--black);
+    background: linear-gradient(135deg, var(--gold), var(--ember));
+    border: none; padding: 18px; width: 100%; cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(255,106,26,0.15);
+  }
+  .btn-checkout:hover { box-shadow: 0 0 50px rgba(255,106,26,0.35); transform: translateY(-1px); }
+
+  .back-to-edit {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: 'Cinzel', serif; font-size: 11px;
+    font-weight: 600; letter-spacing: 1px;
+    color: var(--text-dim); background: transparent;
+    border: 1px solid var(--border); padding: 12px;
+    cursor: pointer; margin-top: 8px; width: 100%;
+    transition: all 0.2s;
+  }
+  .back-to-edit:hover { border-color: var(--rune-dim); color: var(--rune); }
+
+  /* Route indicator banner */
+  .route-banner {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 20px; margin-bottom: 28px;
+    border: 1px solid;
+    font-size: 13px; font-style: italic;
+  }
+  .route-banner.advanced { border-color: rgba(155,93,229,0.3); background: rgba(155,93,229,0.05); color: var(--rune); }
+  .route-banner.quick    { border-color: rgba(212,168,67,0.3); background: rgba(212,168,67,0.05); color: var(--gold); }
+  .route-banner-icon { font-size: 18px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Mini<span>Forge</span></div>
+  <div class="nav-steps">
+    <div class="nav-step done" title="Concept">1</div>
+    <div class="nav-step-line"></div>
+    <div class="nav-step done" title="4 Views">2</div>
+    <div class="nav-step-line"></div>
+    <div class="nav-step done" title="Zone Edit">3</div>
+    <div class="nav-step-line"></div>
+    <div class="nav-step active" title="3D Gen">4</div>
+    <div class="nav-step-line"></div>
+    <div class="nav-step" title="3D Edit">5</div>
+    <div class="nav-step-line"></div>
+    <div class="nav-step" title="Print">6</div>
+  </div>
+  <button class="nav-cta">Start Forging</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-rune">⚔</div>
+
+  <div class="hero-badge">Now Open — Early Access</div>
+
+  <h1>Forge Your <span class="accent">Legend</span><br>in <span class="gold">Resin</span></h1>
+  <p class="hero-sub">Describe your D&D character. Watch it become a real miniature on your table in days.</p>
+
+  <div class="hero-flow">
+    <div class="flow-item">
+      <span class="flow-num">01</span>
+      <span class="flow-icon">✍️</span>
+      <span class="flow-label">Describe</span>
+    </div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-item">
+      <span class="flow-num">02</span>
+      <span class="flow-icon">🖼️</span>
+      <span class="flow-label">4-Side Concept</span>
+    </div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-item">
+      <span class="flow-num">03</span>
+      <span class="flow-icon">✏️</span>
+      <span class="flow-label">Zone Edit</span>
+    </div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-item">
+      <span class="flow-num">04</span>
+      <span class="flow-icon">🔮</span>
+      <span class="flow-label">Generate 3D</span>
+    </div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-item">
+      <span class="flow-num">05</span>
+      <span class="flow-icon">⚔️</span>
+      <span class="flow-label">Edit & Arm</span>
+    </div>
+    <div class="flow-arrow">›</div>
+    <div class="flow-item">
+      <span class="flow-num">06</span>
+      <span class="flow-icon">📦</span>
+      <span class="flow-label">Print & Ship</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- STEP 1 -->
+<section class="step1">
+  <div class="section-inner">
+    <div class="section-tag">Step 01</div>
+    <h2 class="section-title">Describe Your <span class="em">Character</span></h2>
+    <p class="section-desc">Type a prompt or upload reference art — Gemini AI generates your concept.</p>
+
+    <div class="input-panel">
+      <div class="input-row">
+        <div>
+          <div class="input-label">Character Description</div>
+          <textarea class="dummy-textarea filled" readonly>A dark elf rogue with violet eyes, obsidian leather armor with silver runes, dual curved daggers, flowing black cloak with a torn edge, crouching pose, intense gaze.</textarea>
+          <div class="prompt-chips">
+            <span class="chip active">🧝 Elf</span>
+            <span class="chip">🧙 Wizard</span>
+            <span class="chip">⚔️ Fighter</span>
+            <span class="chip">🗡️ Rogue</span>
+            <span class="chip">🛡️ Paladin</span>
+            <span class="chip">🐉 Dragonborn</span>
+          </div>
+          <button class="btn-forge">⚡ Generate Concept Art</button>
+        </div>
+        <div>
+          <div class="input-label">Or Upload Reference Image</div>
+          <div class="upload-zone">
+            <span class="upload-icon">📁</span>
+            <span class="upload-text">Drop image here<br>or click to browse</span>
+            <span class="upload-sub">JPG, PNG, WEBP — max 10MB</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept-output">
+        <div class="concept-image-box">
+          <div class="concept-placeholder">
+            <!-- Dummy character silhouette SVG -->
+            <svg class="dummy-character" viewBox="0 0 140 240" xmlns="http://www.w3.org/2000/svg">
+              <!-- Head -->
+              <ellipse cx="70" cy="28" rx="16" ry="20" stroke="#ff6a1a" stroke-width="1.5" fill="none" opacity="0.7"/>
+              <!-- Pointed ears -->
+              <line x1="54" y1="20" x2="46" y2="14" stroke="#ff6a1a" stroke-width="1.5" opacity="0.6"/>
+              <line x1="86" y1="20" x2="94" y2="14" stroke="#ff6a1a" stroke-width="1.5" opacity="0.6"/>
+              <!-- Neck -->
+              <line x1="65" y1="48" x2="63" y2="58" stroke="#ff6a1a" stroke-width="1.5" opacity="0.6"/>
+              <line x1="75" y1="48" x2="77" y2="58" stroke="#ff6a1a" stroke-width="1.5" opacity="0.6"/>
+              <!-- Torso armor -->
+              <path d="M55 60 L48 90 L50 120 L90 120 L92 90 L85 60 Z" stroke="#d4a843" stroke-width="1.5" fill="rgba(212,168,67,0.05)" opacity="0.8"/>
+              <!-- Shoulders -->
+              <path d="M55 62 Q42 60 38 72 Q36 82 44 86 L52 80" stroke="#ff6a1a" stroke-width="1.5" fill="none" opacity="0.7"/>
+              <path d="M85 62 Q98 60 102 72 Q104 82 96 86 L88 80" stroke="#ff6a1a" stroke-width="1.5" fill="none" opacity="0.7"/>
+              <!-- Arms -->
+              <path d="M44 86 Q30 100 26 118" stroke="#d4a843" stroke-width="1.5" fill="none" opacity="0.7"/>
+              <path d="M96 86 Q110 100 114 118" stroke="#d4a843" stroke-width="1.5" fill="none" opacity="0.7"/>
+              <!-- Cloak behind -->
+              <path d="M48 65 Q20 100 18 190 Q50 200 70 200 Q90 200 122 190 Q120 100 92 65" stroke="#9b5de5" stroke-width="1" fill="rgba(155,93,229,0.04)" opacity="0.5"/>
+              <!-- Legs -->
+              <path d="M58 120 L52 180 L60 182 L70 150" stroke="#d4a843" stroke-width="1.5" fill="none" opacity="0.8"/>
+              <path d="M82 120 L88 180 L80 182 L70 150" stroke="#d4a843" stroke-width="1.5" fill="none" opacity="0.8"/>
+              <!-- Boots -->
+              <path d="M52 180 Q46 195 50 200 L66 200 L60 182" stroke="#ff6a1a" stroke-width="1.5" fill="none" opacity="0.7"/>
+              <path d="M88 180 Q94 195 90 200 L74 200 L80 182" stroke="#ff6a1a" stroke-width="1.5" fill="none" opacity="0.7"/>
+              <!-- Left dagger -->
+              <line x1="22" y1="110" x2="14" y2="132" stroke="#8ca3b8" stroke-width="2" opacity="0.9"/>
+              <line x1="18" y1="117" x2="14" y2="115" stroke="#8ca3b8" stroke-width="1.5" opacity="0.7"/>
+              <!-- Right dagger -->
+              <line x1="118" y1="110" x2="126" y2="132" stroke="#8ca3b8" stroke-width="2" opacity="0.9"/>
+              <line x1="122" y1="117" x2="126" y2="115" stroke="#8ca3b8" stroke-width="1.5" opacity="0.7"/>
+              <!-- Rune glow dots -->
+              <circle cx="65" cy="78" r="2" fill="#9b5de5" opacity="0.8"/>
+              <circle cx="72" cy="85" r="1.5" fill="#9b5de5" opacity="0.6"/>
+              <circle cx="58" cy="95" r="1.5" fill="#9b5de5" opacity="0.6"/>
+              <circle cx="79" cy="92" r="2" fill="#9b5de5" opacity="0.7"/>
+            </svg>
+          </div>
+        </div>
+        <div class="concept-controls">
+          <div>
+            <div class="concept-info-label">Generation Status</div>
+            <div class="status-row"><span class="status-dot"></span> Concept Ready</div>
+          </div>
+          <div>
+            <div class="concept-info-label">Style Preset</div>
+            <div class="prompt-chips">
+              <span class="chip active">Detailed</span>
+              <span class="chip">Gritty</span>
+              <span class="chip">Heroic</span>
+              <span class="chip">Cartoonish</span>
+            </div>
+          </div>
+          <div>
+            <div class="concept-info-label">Actions</div>
+            <div class="btn-row">
+              <button class="btn-sm primary">✓ Approve</button>
+              <button class="btn-sm secondary">↺ Regenerate</button>
+            </div>
+          </div>
+          <div>
+            <div class="concept-info-label">Refine Prompt</div>
+            <textarea class="dummy-textarea" style="min-height:70px;" placeholder="Add more detail to refine…"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- STEP 2 -->
+<section class="step2">
+  <div class="section-inner">
+    <div class="section-tag">Step 02</div>
+    <h2 class="section-title">Review <span class="gd">All 4 Sides</span></h2>
+    <p class="section-desc">AI generates front, back, left and right views. Re-roll any side individually.</p>
+
+    <div class="four-view">
+      <div class="view-panel active">
+        <div class="view-label">Front View <span class="regenerate">↺</span></div>
+        <div class="view-img">
+          <svg viewBox="0 0 80 160" width="80" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="40" cy="18" rx="12" ry="14" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.8"/>
+            <line x1="34" y1="32" x2="46" y2="32" stroke="#ff6a1a" stroke-width="1" opacity="0.6"/>
+            <path d="M28 35 L22 65 L25 100 L55 100 L58 65 L52 35 Z" stroke="#d4a843" stroke-width="1.2" fill="rgba(212,168,67,0.06)" opacity="0.9"/>
+            <path d="M28 36 Q18 34 16 46 L22 55" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <path d="M52 36 Q62 34 64 46 L58 55" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <path d="M22 55 Q12 70 10 88" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <path d="M58 55 Q68 70 70 88" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <path d="M32 100 L28 140 L36 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+            <path d="M48 100 L52 140 L44 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+            <line x1="8" y1="82" x2="4" y2="96" stroke="#8ca3b8" stroke-width="1.5" opacity="0.9"/>
+            <line x1="72" y1="82" x2="76" y2="96" stroke="#8ca3b8" stroke-width="1.5" opacity="0.9"/>
+            <circle cx="38" cy="58" r="1.5" fill="#9b5de5" opacity="0.9"/>
+            <circle cx="44" cy="64" r="1" fill="#9b5de5" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="view-consistency"><span class="consistency-dot"></span> Consistent</div>
+      </div>
+      <div class="view-panel">
+        <div class="view-label">Back View <span class="regenerate">↺</span></div>
+        <div class="view-img">
+          <svg viewBox="0 0 80 160" width="80" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="40" cy="18" rx="12" ry="14" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <path d="M26 35 Q14 50 12 170 Q40 175 68 170 Q66 50 54 35" stroke="#9b5de5" stroke-width="1" fill="rgba(155,93,229,0.05)" opacity="0.6"/>
+            <path d="M28 35 L22 65 L25 100 L55 100 L58 65 L52 35 Z" stroke="#d4a843" stroke-width="1.2" fill="rgba(212,168,67,0.04)" opacity="0.7"/>
+            <path d="M32 100 L28 140 L36 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+            <path d="M48 100 L52 140 L44 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+            <path d="M30 40 Q40 48 50 40" stroke="#ff6a1a" stroke-width="1" fill="none" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="view-consistency"><span class="consistency-dot"></span> Consistent</div>
+      </div>
+      <div class="view-panel">
+        <div class="view-label">Left View <span class="regenerate">↺</span></div>
+        <div class="view-img">
+          <svg viewBox="0 0 80 160" width="80" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="42" cy="18" rx="10" ry="14" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <line x1="38" y1="14" x2="32" y2="10" stroke="#ff6a1a" stroke-width="1" opacity="0.6"/>
+            <path d="M36 35 L30 65 L32 100 L52 100 L54 65 L48 35 Z" stroke="#d4a843" stroke-width="1.2" fill="rgba(212,168,67,0.05)" opacity="0.8"/>
+            <path d="M30 65 Q20 75 16 95" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <path d="M34 100 L30 140 L38 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+            <path d="M46 100 L50 140 L42 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+            <line x1="14" y1="88" x2="10" y2="100" stroke="#8ca3b8" stroke-width="1.5" opacity="0.9"/>
+            <path d="M26 38 Q14 55 12 170 Q34 172 52 170" stroke="#9b5de5" stroke-width="0.8" fill="none" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="view-consistency" style="color:var(--gold)"><span class="consistency-dot"></span> Consistent</div>
+      </div>
+      <div class="view-panel">
+        <div class="view-label">Right View <span class="regenerate">↺</span></div>
+        <div class="view-img">
+          <svg viewBox="0 0 80 160" width="80" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="38" cy="18" rx="10" ry="14" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <line x1="42" y1="14" x2="48" y2="10" stroke="#ff6a1a" stroke-width="1" opacity="0.6"/>
+            <path d="M32 35 L28 65 L30 100 L50 100 L52 65 L46 35 Z" stroke="#d4a843" stroke-width="1.2" fill="rgba(212,168,67,0.05)" opacity="0.8"/>
+            <path d="M50 65 Q60 75 64 95" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <path d="M34 100 L30 140 L38 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+            <path d="M46 100 L50 140 L42 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+            <line x1="66" y1="88" x2="70" y2="100" stroke="#8ca3b8" stroke-width="1.5" opacity="0.9"/>
+            <path d="M54 38 Q66 55 68 170 Q46 172 28 170" stroke="#9b5de5" stroke-width="0.8" fill="none" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="view-consistency"><span class="consistency-dot"></span> Consistent</div>
+      </div>
+    </div>
+
+    <div class="views-action-bar">
+      <div class="views-actions-left">
+        <button class="view-action-btn approve" id="btnApproveAll">
+          <span class="vab-icon">✓</span>
+          <span class="vab-text">
+            <span class="vab-label">Approve All</span>
+            <span class="vab-sub">Looks good — generate 3D</span>
+          </span>
+        </button>
+        <button class="view-action-btn advance" id="btnAdvanceEdits">
+          <span class="vab-icon">✏</span>
+          <span class="vab-text">
+            <span class="vab-label">Advance Edits</span>
+            <span class="vab-sub">Edit zones before 3D</span>
+          </span>
+        </button>
+        <button class="view-action-btn regen" id="btnRegenAll">
+          <span class="vab-icon">↺</span>
+          <span class="vab-text">
+            <span class="vab-label">Regenerate All Sides</span>
+            <span class="vab-sub">Redo all 4 views</span>
+          </span>
+        </button>
+      </div>
+      <span class="views-hint">↑ Re-roll individual sides by clicking ↺ on each panel</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- STEP 3 -->
+<section class="step3 hidden-zone" id="step3Section">
+  <div class="section-inner">
+    <div class="section-tag">Step 03</div>
+    <h2 class="section-title">Edit by <span class="em">Body Zone</span></h2>
+    <p class="section-desc">Select a zone, pick or describe changes — only that region regenerates.</p>
+
+    <div class="step3-unlock-banner" id="step3Banner">
+      <span class="unlock-icon">✏️</span>
+      <div>
+        <div class="unlock-text">Advance Edits Unlocked</div>
+        <div class="unlock-sub">Select a body zone to refine — only that region will regenerate.</div>
+      </div>
+    </div>
+
+    <div class="zone-layout">
+      <div class="zone-sidebar">
+        <div class="input-label">Body Zones</div>
+        <div class="zone-list">
+          <button class="zone-btn active"><span class="zone-icon">🪖</span> Head & Hair</button>
+          <button class="zone-btn"><span class="zone-icon">😤</span> Face</button>
+          <button class="zone-btn"><span class="zone-icon">🧥</span> Torso & Armor</button>
+          <button class="zone-btn"><span class="zone-icon">🦺</span> Cloak & Cape</button>
+          <button class="zone-btn"><span class="zone-icon">🤜</span> Arms & Hands</button>
+          <button class="zone-btn"><span class="zone-icon">👢</span> Legs & Boots</button>
+          <button class="zone-btn"><span class="zone-icon">⚔️</span> Weapon (Right)</button>
+          <button class="zone-btn"><span class="zone-icon">🗡️</span> Weapon (Left)</button>
+          <button class="zone-btn"><span class="zone-icon">✨</span> Accessories</button>
+        </div>
+      </div>
+
+      <div class="zone-center">
+        <div class="viewport-grid"></div>
+        <div class="zone-overlay-hint">Click zone on character to select</div>
+        <!-- Highlight on head zone -->
+        <div class="highlight-zone" style="top:60px; left:50%; transform:translateX(-50%); width:80px; height:90px; border-radius:50%;"></div>
+        <svg viewBox="0 0 140 280" width="180" style="position:relative;z-index:1;" xmlns="http://www.w3.org/2000/svg">
+          <!-- Full character with zones colored differently -->
+          <ellipse cx="70" cy="34" rx="20" ry="26" stroke="#ff6a1a" stroke-width="2" fill="rgba(255,106,26,0.08)" opacity="1"/>
+          <line x1="50" y1="24" x2="38" y2="16" stroke="#ff6a1a" stroke-width="2" opacity="0.8"/>
+          <line x1="90" y1="24" x2="102" y2="16" stroke="#ff6a1a" stroke-width="2" opacity="0.8"/>
+          <line x1="65" y1="60" x2="63" y2="72" stroke="#8ca3b8" stroke-width="1.5" opacity="0.5"/>
+          <line x1="75" y1="60" x2="77" y2="72" stroke="#8ca3b8" stroke-width="1.5" opacity="0.5"/>
+          <path d="M55 74 L48 114 L50 148 L90 148 L92 114 L85 74 Z" stroke="#d4a843" stroke-width="1.5" fill="rgba(212,168,67,0.05)" opacity="0.7"/>
+          <path d="M55 76 Q42 72 38 88 Q36 102 44 108 L54 100" stroke="#8ca3b8" stroke-width="1.5" fill="none" opacity="0.6"/>
+          <path d="M85 76 Q98 72 102 88 Q104 102 96 108 L86 100" stroke="#8ca3b8" stroke-width="1.5" fill="none" opacity="0.6"/>
+          <path d="M44 108 Q28 128 24 152" stroke="#8ca3b8" stroke-width="1.5" fill="none" opacity="0.6"/>
+          <path d="M96 108 Q112 128 116 152" stroke="#8ca3b8" stroke-width="1.5" fill="none" opacity="0.6"/>
+          <path d="M48 78 Q14 120 12 250 Q40 256 70 255 Q100 256 128 250 Q126 120 92 78" stroke="#9b5de5" stroke-width="1" fill="rgba(155,93,229,0.04)" opacity="0.5"/>
+          <path d="M58 148 L52 218 L60 220 L70 186" stroke="#d4a843" stroke-width="1.5" fill="none" opacity="0.8"/>
+          <path d="M82 148 L88 218 L80 220 L70 186" stroke="#d4a843" stroke-width="1.5" fill="none" opacity="0.8"/>
+          <path d="M52 218 Q44 238 48 245 L66 245 L60 220" stroke="#ff6a1a" stroke-width="1.5" fill="none" opacity="0.7"/>
+          <path d="M88 218 Q96 238 92 245 L74 245 L80 220" stroke="#ff6a1a" stroke-width="1.5" fill="none" opacity="0.7"/>
+          <line x1="20" y1="140" x2="12" y2="162" stroke="#8ca3b8" stroke-width="2" opacity="0.9"/>
+          <line x1="120" y1="140" x2="128" y2="162" stroke="#8ca3b8" stroke-width="2" opacity="0.9"/>
+          <circle cx="62" cy="96" r="2" fill="#9b5de5" opacity="0.8"/>
+          <circle cx="70" cy="104" r="1.5" fill="#9b5de5" opacity="0.6"/>
+          <circle cx="78" cy="98" r="2" fill="#9b5de5" opacity="0.7"/>
+        </svg>
+      </div>
+
+      <div class="zone-edit-panel">
+        <div>
+          <div class="input-label">Editing: Head & Hair</div>
+          <div class="edit-option-grid" style="margin-top:10px;">
+            <div class="edit-option active"><span class="opt-icon">🪖</span>Viking Helm</div>
+            <div class="edit-option"><span class="opt-icon">⛑️</span>Knight Helm</div>
+            <div class="edit-option"><span class="opt-icon">🎩</span>Wizard Hat</div>
+            <div class="edit-option"><span class="opt-icon">👑</span>Elven Crown</div>
+            <div class="edit-option"><span class="opt-icon">🪬</span>Horned Mask</div>
+            <div class="edit-option"><span class="opt-icon">💀</span>Skull Helm</div>
+          </div>
+        </div>
+        <div>
+          <div class="input-label">Or Describe Custom</div>
+          <textarea class="dummy-textarea" style="min-height:80px;" placeholder="e.g. a horned obsidian helmet with glowing purple runes…"></textarea>
+        </div>
+        <div>
+          <div class="input-label">Hair Style (visible edges)</div>
+          <div class="prompt-chips">
+            <span class="chip">Braided</span>
+            <span class="chip active">Undercut</span>
+            <span class="chip">Long</span>
+            <span class="chip">Shaved</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-sm primary">↺ Apply to Zone</button>
+          <button class="btn-sm secondary">Reset</button>
+        </div>
+        <div style="font-size:12px; color:var(--text-dim); font-style:italic;">Only the Head zone will regenerate — other zones stay untouched.</div>
+      </div>
+    </div>
+
+    <!-- ── 4-Side View Scroller Strip ── -->
+    <div class="sideview-strip-wrap">
+      <div class="sideview-strip-header">
+        <div class="sideview-strip-title">Reference Views</div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="sideview-strip-hint">← scroll to see all sides · click to set as active reference</span>
+          <div class="scroll-nav">
+            <div class="scroll-nav-btn" id="scrollLeft">‹</div>
+            <div class="scroll-nav-btn" id="scrollRight">›</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sideview-scroller-outer">
+        <div class="sideview-scroll-track" id="sideviewTrack">
+
+          <!-- Front -->
+          <div class="sideview-card active-view" data-view="front">
+            <div class="sideview-card-label">Front <span style="color:var(--ember);font-size:8px;">● ACTIVE</span></div>
+            <div class="sideview-card-img">
+              <svg viewBox="0 0 80 160" width="72" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="40" cy="18" rx="12" ry="14" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.85"/>
+                <line x1="34" y1="32" x2="46" y2="32" stroke="#ff6a1a" stroke-width="1" opacity="0.5"/>
+                <path d="M28 35 L22 65 L25 100 L55 100 L58 65 L52 35 Z" stroke="#d4a843" stroke-width="1.2" fill="rgba(212,168,67,0.06)" opacity="0.9"/>
+                <path d="M28 36 Q18 34 16 46 L22 55" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M52 36 Q62 34 64 46 L58 55" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M22 55 Q12 70 10 88" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M58 55 Q68 70 70 88" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M32 100 L28 140 L36 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <path d="M48 100 L52 140 L44 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <line x1="8" y1="82" x2="4" y2="96" stroke="#8ca3b8" stroke-width="1.5" opacity="0.9"/>
+                <line x1="72" y1="82" x2="76" y2="96" stroke="#8ca3b8" stroke-width="1.5" opacity="0.9"/>
+                <!-- Head zone highlight (editing head) -->
+                <ellipse cx="40" cy="18" rx="14" ry="16" stroke="#ff6a1a" stroke-width="1.5" fill="rgba(255,106,26,0.08)" stroke-dasharray="3,2" opacity="0.9"/>
+                <circle cx="38" cy="58" r="1.5" fill="#9b5de5" opacity="0.9"/>
+                <circle cx="44" cy="64" r="1" fill="#9b5de5" opacity="0.7"/>
+              </svg>
+            </div>
+            <div class="sideview-card-footer">
+              <div class="sideview-consistency"><span style="width:5px;height:5px;border-radius:50%;background:var(--gold);display:inline-block;"></span> Consistent</div>
+              <span class="sideview-reroll" title="Re-roll this view">↺</span>
+            </div>
+          </div>
+
+          <!-- Back -->
+          <div class="sideview-card" data-view="back">
+            <div class="sideview-card-label">Back <span></span></div>
+            <div class="sideview-card-img">
+              <svg viewBox="0 0 80 160" width="72" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="40" cy="18" rx="12" ry="14" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.75"/>
+                <!-- Cloak fills back -->
+                <path d="M26 35 Q14 50 12 170 Q40 175 68 170 Q66 50 54 35" stroke="#9b5de5" stroke-width="1" fill="rgba(155,93,229,0.06)" opacity="0.7"/>
+                <path d="M28 35 L22 65 L25 100 L55 100 L58 65 L52 35 Z" stroke="#d4a843" stroke-width="1.2" fill="rgba(212,168,67,0.04)" opacity="0.7"/>
+                <path d="M32 100 L28 140 L36 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <path d="M48 100 L52 140 L44 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <path d="M30 40 Q40 48 50 40" stroke="#ff6a1a" stroke-width="1" fill="none" opacity="0.5"/>
+                <!-- Back head zone highlight -->
+                <ellipse cx="40" cy="18" rx="14" ry="16" stroke="#ff6a1a" stroke-width="1.5" fill="rgba(255,106,26,0.06)" stroke-dasharray="3,2" opacity="0.8"/>
+              </svg>
+            </div>
+            <div class="sideview-card-footer">
+              <div class="sideview-consistency"><span style="width:5px;height:5px;border-radius:50%;background:var(--gold);display:inline-block;"></span> Consistent</div>
+              <span class="sideview-reroll" title="Re-roll this view">↺</span>
+            </div>
+          </div>
+
+          <!-- Left -->
+          <div class="sideview-card" data-view="left">
+            <div class="sideview-card-label">Left <span></span></div>
+            <div class="sideview-card-img">
+              <svg viewBox="0 0 80 160" width="72" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="42" cy="18" rx="10" ry="14" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.75"/>
+                <line x1="38" y1="14" x2="32" y2="10" stroke="#ff6a1a" stroke-width="1" opacity="0.6"/>
+                <path d="M36 35 L30 65 L32 100 L52 100 L54 65 L48 35 Z" stroke="#d4a843" stroke-width="1.2" fill="rgba(212,168,67,0.05)" opacity="0.8"/>
+                <path d="M30 65 Q20 75 16 95" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M34 100 L30 140 L38 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <path d="M46 100 L50 140 L42 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <line x1="14" y1="88" x2="10" y2="100" stroke="#8ca3b8" stroke-width="1.5" opacity="0.9"/>
+                <path d="M26 38 Q14 55 12 170 Q34 172 52 170" stroke="#9b5de5" stroke-width="0.8" fill="none" opacity="0.4"/>
+                <!-- Left head zone highlight -->
+                <ellipse cx="42" cy="18" rx="12" ry="16" stroke="#ff6a1a" stroke-width="1.5" fill="rgba(255,106,26,0.07)" stroke-dasharray="3,2" opacity="0.8"/>
+              </svg>
+            </div>
+            <div class="sideview-card-footer">
+              <div class="sideview-consistency"><span style="width:5px;height:5px;border-radius:50%;background:var(--gold);display:inline-block;"></span> Consistent</div>
+              <span class="sideview-reroll" title="Re-roll this view">↺</span>
+            </div>
+          </div>
+
+          <!-- Right -->
+          <div class="sideview-card" data-view="right">
+            <div class="sideview-card-label">Right <span></span></div>
+            <div class="sideview-card-img">
+              <svg viewBox="0 0 80 160" width="72" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="38" cy="18" rx="10" ry="14" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.75"/>
+                <line x1="42" y1="14" x2="48" y2="10" stroke="#ff6a1a" stroke-width="1" opacity="0.6"/>
+                <path d="M32 35 L28 65 L30 100 L50 100 L52 65 L46 35 Z" stroke="#d4a843" stroke-width="1.2" fill="rgba(212,168,67,0.05)" opacity="0.8"/>
+                <path d="M50 65 Q60 75 64 95" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M34 100 L30 140 L38 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <path d="M46 100 L50 140 L42 142 L40 120" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <line x1="66" y1="88" x2="70" y2="100" stroke="#8ca3b8" stroke-width="1.5" opacity="0.9"/>
+                <path d="M54 38 Q66 55 68 170 Q46 172 28 170" stroke="#9b5de5" stroke-width="0.8" fill="none" opacity="0.4"/>
+                <!-- Right head zone highlight -->
+                <ellipse cx="38" cy="18" rx="12" ry="16" stroke="#ff6a1a" stroke-width="1.5" fill="rgba(255,106,26,0.07)" stroke-dasharray="3,2" opacity="0.8"/>
+              </svg>
+            </div>
+            <div class="sideview-card-footer">
+              <div class="sideview-consistency"><span style="width:5px;height:5px;border-radius:50%;background:var(--gold);display:inline-block;"></span> Consistent</div>
+              <span class="sideview-reroll" title="Re-roll this view">↺</span>
+            </div>
+          </div>
+
+          <!-- 3/4 angle bonus card -->
+          <div class="sideview-card" data-view="three-quarter">
+            <div class="sideview-card-label">¾ Angle <span style="font-size:8px;color:var(--rune);letter-spacing:1px;">BONUS</span></div>
+            <div class="sideview-card-img">
+              <svg viewBox="0 0 80 160" width="72" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="44" cy="18" rx="11" ry="14" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.75"/>
+                <line x1="40" y1="13" x2="34" y2="8" stroke="#ff6a1a" stroke-width="1" opacity="0.6"/>
+                <line x1="55" y1="20" x2="62" y2="16" stroke="#ff6a1a" stroke-width="1" opacity="0.5"/>
+                <path d="M34 36 L28 66 L30 102 L58 102 L60 66 L54 36 Z" stroke="#d4a843" stroke-width="1.2" fill="rgba(212,168,67,0.05)" opacity="0.8"/>
+                <path d="M34 37 Q22 34 20 48 L28 58" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M54 37 Q66 36 68 48 L60 58" stroke="#ff6a1a" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M20 56 Q10 74 8 96" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M60 58 Q72 74 74 96" stroke="#d4a843" stroke-width="1.2" fill="none" opacity="0.7"/>
+                <path d="M28 78 Q16 96 14 170 Q44 175 68 170 Q70 100 62 80" stroke="#9b5de5" stroke-width="1" fill="rgba(155,93,229,0.04)" opacity="0.5"/>
+                <path d="M36 102 L30 144 L40 146 L44 122" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <path d="M52 102 L58 144 L48 146 L44 122" stroke="#d4a843" stroke-width="1.2" fill="none"/>
+                <line x1="6" y1="88" x2="2" y2="102" stroke="#8ca3b8" stroke-width="1.5" opacity="0.8"/>
+                <ellipse cx="44" cy="18" rx="13" ry="16" stroke="#ff6a1a" stroke-width="1.5" fill="rgba(255,106,26,0.06)" stroke-dasharray="3,2" opacity="0.8"/>
+              </svg>
+            </div>
+            <div class="sideview-card-footer">
+              <div class="sideview-consistency"><span style="width:5px;height:5px;border-radius:50%;background:var(--rune);display:inline-block;"></span> <span style="color:var(--rune);">Bonus</span></div>
+              <span class="sideview-reroll" title="Re-roll this view">↺</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <!-- end strip -->
+
+  </div>
+</section>
+<section class="step4">
+  <div class="section-inner">
+    <div class="section-tag">Step 04</div>
+    <h2 class="section-title">Generating Your <span class="em">3D Model</span></h2>
+    <p class="section-desc">Meshy AI builds and rigs your character from the approved concept. ~90 seconds.</p>
+
+    <div class="gen-layout">
+      <div class="gen-viewer">
+        <div class="gen-bg"></div>
+        <!-- IN PROGRESS STATE -->
+        <div class="gen-progress-wrap" id="genProgress">
+          <div class="gen-ring">
+            <div class="gen-ring-inner">
+              <span class="gen-pct">67%</span>
+            </div>
+          </div>
+          <div class="gen-status">Building Mesh…</div>
+          <div class="gen-steps-list">
+            <div class="gen-step-item done"><span class="gen-step-icon">✓</span> Uploading concept image</div>
+            <div class="gen-step-item done"><span class="gen-step-icon">✓</span> Image-to-3D task created</div>
+            <div class="gen-step-item done"><span class="gen-step-icon">✓</span> Geometry generation complete</div>
+            <div class="gen-step-item active"><span class="gen-step-icon">⟳</span> PBR texture baking…</div>
+            <div class="gen-step-item"><span class="gen-step-icon">○</span> Auto-rigging skeleton</div>
+            <div class="gen-step-item"><span class="gen-step-icon">○</span> Uploading GLB to storage</div>
+            <div class="gen-step-item"><span class="gen-step-icon">○</span> Loading in viewer</div>
+          </div>
+          <button class="btn-sm primary" id="btnSimulateComplete" style="margin-top:16px; font-size:10px; opacity:0.5;">
+            ▶ Demo: Simulate Complete
+          </button>
+        </div>
+
+        <!-- COMPLETED STATE (hidden until generation done) -->
+        <div class="gen-complete" id="genComplete">
+          <div class="complete-ring">
+            <span class="complete-icon">⚔️</span>
+          </div>
+          <div class="complete-title">Your Model is Ready</div>
+          <div class="complete-sub" id="completeSubText">Dark Elf Rogue — rigged GLB saved to your account</div>
+
+          <!-- PATH A: Advanced Edits was chosen in Step 2 -->
+          <div class="branch-btns" id="branchAdvanced" style="display:none;">
+            <button class="branch-btn edit-3d" id="btnEdit3d">
+              <span class="bb-icon">🔧</span>
+              <span class="bb-label">Edit 3D Model</span>
+              <span class="bb-sub">Swap weapons, helmets,<br>tweak mesh &amp; materials</span>
+            </button>
+            <button class="branch-btn preview-order" id="btnPreviewOrderAdv">
+              <span class="bb-icon">📦</span>
+              <span class="bb-label">Preview &amp; Order</span>
+              <span class="bb-sub">Skip edits — go straight<br>to scale &amp; checkout</span>
+            </button>
+          </div>
+
+          <!-- PATH B: Approve All was chosen in Step 2 (no Edit 3D button) -->
+          <div class="branch-btns" id="branchQuick" style="display:none;">
+            <button class="branch-btn back-edits" id="btnBackToEdits">
+              <span class="bb-icon">↩</span>
+              <span class="bb-label">Back to Edits</span>
+              <span class="bb-sub">Go back to Step 2 and<br>choose Advanced Edits</span>
+            </button>
+            <button class="branch-btn preview-order" id="btnPreviewOrderQuick">
+              <span class="bb-icon">📦</span>
+              <span class="bb-label">Preview &amp; Order</span>
+              <span class="bb-sub">Scale, validate &amp; send<br>straight to JLCPCB print</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gen-sidebar">
+        <div>
+          <div class="input-label">Generation Details</div>
+          <div class="info-block">
+            <div class="info-row"><span class="key">Method</span><span class="val">Image-to-3D</span></div>
+            <div class="info-row"><span class="key">Style</span><span class="val">PBR Realistic</span></div>
+            <div class="info-row"><span class="key">T-Pose</span><span class="val">Enabled ✓</span></div>
+            <div class="info-row"><span class="key">Rigging</span><span class="val">Auto (Meshy)</span></div>
+            <div class="info-row"><span class="key">Est. Time</span><span class="val">~90s</span></div>
+            <div class="info-row"><span class="key">Elapsed</span><span class="val">0:58</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="input-label" style="margin-bottom:8px;">Overall Progress</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill"></div></div>
+          <div style="font-size:11px; color:var(--text-dim); margin-top:6px; font-style:italic;">Step 4 of 7 — Texturing</div>
+        </div>
+        <div>
+          <div class="input-label">Once Ready</div>
+          <div style="font-size:13px; color:var(--text-dim); font-style:italic; line-height:1.7;">Your rigged GLB will auto-load in the 3D editor. Bone attachment points will be detected for instant weapon swaps.</div>
+        </div>
+        <div class="info-row" style="border:none; padding-top:0;">
+          <span class="key">GLB Storage</span>
+          <span class="val" style="color:var(--gold); font-size:12px;">Cloudflare R2 ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- STEP 5 -->
+<section class="step5 hidden-step" id="step5Section">
+  <div class="section-inner">
+    <div class="section-tag">Step 05</div>
+    <h2 class="section-title"><span class="gd">Arm & Customize</span> Your Mini</h2>
+    <p class="section-desc">Swap weapons, helmets, shields instantly. Custom-forge anything not in the library.</p>
+
+    <div class="route-banner advanced" id="step5Banner">
+      <span class="route-banner-icon">✏️</span>
+      Advanced Edit Mode — you chose to edit before printing. When done, click <strong style="color:var(--gold); margin:0 4px;">Proceed to Order</strong> at the bottom.
+    </div>
+
+    <div class="editor-layout">
+      <div class="editor-left">
+        <div class="parts-cat-tab">
+          <div class="cat-btn active"><span class="cat-icon">⚔️</span> Weapons <span class="cat-count">20</span></div>
+          <div class="cat-btn"><span class="cat-icon">🪖</span> Helmets <span class="cat-count">15</span></div>
+          <div class="cat-btn"><span class="cat-icon">🛡️</span> Shields <span class="cat-count">10</span></div>
+          <div class="cat-btn"><span class="cat-icon">🦺</span> Cloaks <span class="cat-count">8</span></div>
+          <div class="cat-btn"><span class="cat-icon">✨</span> Accessories <span class="cat-count">12</span></div>
+        </div>
+        <div class="parts-grid">
+          <div class="part-thumb equipped" title="Longsword">🗡️<div class="equipped-dot"></div></div>
+          <div class="part-thumb" title="Battle Axe">🪓</div>
+          <div class="part-thumb" title="War Hammer">🔨</div>
+          <div class="part-thumb" title="Staff">🪄</div>
+          <div class="part-thumb" title="Daggers">⚔️</div>
+          <div class="part-thumb" title="Scythe">☽</div>
+          <div class="part-thumb" title="Bow">🏹</div>
+          <div class="part-thumb" title="Spear">📌</div>
+          <div class="part-thumb" title="Flail">⚙️</div>
+          <div class="part-thumb" title="Whip">〰️</div>
+          <div class="part-thumb" title="Crossbow">✚</div>
+          <div class="part-thumb" title="Shield-sword">🔰</div>
+        </div>
+        <div style="padding:12px 16px; border-top:1px solid var(--border);">
+          <div class="speed-badge instant">⚡ 16ms instant swap</div>
+        </div>
+      </div>
+
+      <div class="editor-viewport">
+        <div class="viewport-bg"></div>
+        <div class="viewport-grid"></div>
+        <div class="viewport-hint">DRAG TO ROTATE</div>
+        <!-- 3D character in viewer -->
+        <svg viewBox="0 0 160 320" width="200" style="position:relative;z-index:1; filter: drop-shadow(0 0 20px rgba(255,106,26,0.2));" xmlns="http://www.w3.org/2000/svg">
+          <!-- Full character, more detailed/colored for 3D feel -->
+          <ellipse cx="80" cy="38" rx="22" ry="28" stroke="#ff6a1a" stroke-width="2" fill="rgba(255,106,26,0.06)"/>
+          <ellipse cx="80" cy="38" rx="22" ry="28" stroke="#d4a843" stroke-width="0.5" fill="none" stroke-dasharray="3,4" opacity="0.3"/>
+          <line x1="58" y1="27" x2="44" y2="18" stroke="#ff6a1a" stroke-width="2" opacity="0.8"/>
+          <line x1="102" y1="27" x2="116" y2="18" stroke="#ff6a1a" stroke-width="2" opacity="0.8"/>
+          <path d="M62 66 L54 108 L56 158 L104 158 L106 108 L98 66 Z" stroke="#d4a843" stroke-width="2" fill="rgba(212,168,67,0.06)"/>
+          <path d="M62 68 Q44 64 40 84 Q38 100 48 108 L60 100" stroke="#ff6a1a" stroke-width="2" fill="none"/>
+          <path d="M98 68 Q116 64 120 84 Q122 100 112 108 L100 100" stroke="#ff6a1a" stroke-width="2" fill="none"/>
+          <path d="M48 108 Q28 132 24 168" stroke="#d4a843" stroke-width="2" fill="none"/>
+          <path d="M112 108 Q132 132 136 168" stroke="#d4a843" stroke-width="2" fill="none"/>
+          <path d="M54 88 Q40 108 28 270 Q54 276 80 275 Q106 276 132 270 Q120 108 106 88" stroke="#9b5de5" stroke-width="1.5" fill="rgba(155,93,229,0.05)" opacity="0.6"/>
+          <path d="M64 158 L56 248 L68 250 L80 210" stroke="#d4a843" stroke-width="2" fill="none"/>
+          <path d="M96 158 L104 248 L92 250 L80 210" stroke="#d4a843" stroke-width="2" fill="none"/>
+          <path d="M56 248 Q44 274 50 281 L74 281 L68 250" stroke="#ff6a1a" stroke-width="2" fill="rgba(255,106,26,0.04)"/>
+          <path d="M104 248 Q116 274 110 281 L86 281 L92 250" stroke="#ff6a1a" stroke-width="2" fill="rgba(255,106,26,0.04)"/>
+          <!-- Sword in right hand — glowing -->
+          <line x1="22" y1="155" x2="8" y2="192" stroke="#8ca3b8" stroke-width="3" opacity="1"/>
+          <line x1="22" y1="155" x2="8" y2="192" stroke="white" stroke-width="1" opacity="0.4"/>
+          <line x1="14" y1="168" x2="7" y2="164" stroke="#8ca3b8" stroke-width="2"/>
+          <line x1="12" y1="165" x2="18" y2="158" stroke="#8ca3b8" stroke-width="2"/>
+          <!-- Rune glows -->
+          <circle cx="74" cy="98" r="2.5" fill="#9b5de5" opacity="0.9"/>
+          <circle cx="82" cy="108" r="2" fill="#9b5de5" opacity="0.7"/>
+          <circle cx="90" cy="100" r="2.5" fill="#9b5de5" opacity="0.8"/>
+          <circle cx="74" cy="118" r="1.5" fill="#ff6a1a" opacity="0.5"/>
+        </svg>
+        <div class="viewport-controls">
+          <div class="vc-btn" title="Reset view">⟲</div>
+          <div class="vc-btn" title="Front">⬜</div>
+          <div class="vc-btn" title="Zoom in">+</div>
+          <div class="vc-btn" title="Zoom out">−</div>
+          <div class="vc-btn" title="Wireframe">⬡</div>
+        </div>
+      </div>
+
+      <div class="editor-right">
+        <div>
+          <div class="input-label">Equipped</div>
+          <div class="info-row"><span class="key">Weapon R</span><span class="val" style="color:var(--gold);">🗡️ Longsword</span></div>
+          <div class="info-row"><span class="key">Helmet</span><span class="val" style="color:var(--text-dim);">None</span></div>
+          <div class="info-row"><span class="key">Shield</span><span class="val" style="color:var(--text-dim);">None</span></div>
+          <div class="info-row"><span class="key">Cloak</span><span class="val" style="color:var(--gold);">✓ Dark Void</span></div>
+        </div>
+
+        <div class="tweak-group">
+          <div class="tweak-label">Weapon Offset</div>
+          <div class="slider-row"><span>X</span><input type="range" min="-10" max="10" value="0"><span>0.0</span></div>
+          <div class="slider-row"><span>Y</span><input type="range" min="-10" max="10" value="2"><span>0.2</span></div>
+          <div class="slider-row"><span>Z</span><input type="range" min="-10" max="10" value="-1"><span>−0.1</span></div>
+        </div>
+
+        <div class="tweak-group">
+          <div class="tweak-label">Weapon Rotation</div>
+          <div class="slider-row"><span>↺</span><input type="range" min="-180" max="180" value="15"><span>15°</span></div>
+        </div>
+
+        <div class="tweak-group">
+          <div class="tweak-label">Scale</div>
+          <div class="slider-row"><span>S</span><input type="range" min="5" max="20" value="10"><span>1.0×</span></div>
+        </div>
+
+        <div class="custom-forge-box">
+          <div class="input-label" style="margin-bottom:10px;">Custom Forge</div>
+          <textarea class="dummy-textarea" style="min-height:65px;" placeholder="e.g. a flaming sword with a dragon hilt…"></textarea>
+          <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between;">
+            <button class="btn-sm primary" style="font-size:9px;">⚡ Forge (~90s)</button>
+            <span class="speed-badge fast" style="font-size:9px;">~90s</span>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn-sm primary">↓ Export GLB</button>
+          <button class="btn-sm secondary">↓ STL</button>
+        </div>
+
+        <button class="btn-checkout" id="btnProceedToOrder" style="margin-top:16px; clip-path:none; padding:14px;">
+          📦 Proceed to Order Print
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider" id="previewDivider" style="display:none;"></div>
+
+<!-- PREVIEW & ORDER (quick path — no Step 5 edit) -->
+<section class="step-preview" id="stepPreviewSection">
+  <div class="section-inner">
+    <div class="section-tag">Step 05</div>
+    <h2 class="section-title">Preview &amp; <span class="gd">Order Your Mini</span></h2>
+    <p class="section-desc">Model approved — pick your scale and material, then send to JLCPCB.</p>
+
+    <div class="route-banner quick">
+      <span class="route-banner-icon">⚡</span>
+      Quick Path — you approved all views. Your model goes straight to print. Want to make edits? <button onclick="switchToEdit()" style="background:none;border:none;color:var(--rune);font-family:'Cinzel',serif;font-size:12px;cursor:pointer;text-decoration:underline;padding:0;margin-left:4px;">Switch to Edit Mode</button>
+    </div>
+
+    <div class="preview-layout">
+      <!-- Left: 3D preview viewer -->
+      <div class="preview-viewer">
+        <div class="preview-viewer-bg"></div>
+        <div class="viewport-grid"></div>
+        <div class="preview-badge">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block;"></span>
+          FINAL MODEL PREVIEW
+        </div>
+
+        <!-- Character SVG (same as step 5) -->
+        <svg viewBox="0 0 160 320" width="210" style="position:relative;z-index:1; filter: drop-shadow(0 0 24px rgba(212,168,67,0.25));" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="80" cy="38" rx="22" ry="28" stroke="#d4a843" stroke-width="2" fill="rgba(212,168,67,0.06)"/>
+          <ellipse cx="80" cy="38" rx="22" ry="28" stroke="#ff6a1a" stroke-width="0.5" fill="none" stroke-dasharray="3,4" opacity="0.3"/>
+          <line x1="58" y1="27" x2="44" y2="18" stroke="#ff6a1a" stroke-width="2" opacity="0.8"/>
+          <line x1="102" y1="27" x2="116" y2="18" stroke="#ff6a1a" stroke-width="2" opacity="0.8"/>
+          <path d="M62 66 L54 108 L56 158 L104 158 L106 108 L98 66 Z" stroke="#d4a843" stroke-width="2" fill="rgba(212,168,67,0.06)"/>
+          <path d="M62 68 Q44 64 40 84 Q38 100 48 108 L60 100" stroke="#ff6a1a" stroke-width="2" fill="none"/>
+          <path d="M98 68 Q116 64 120 84 Q122 100 112 108 L100 100" stroke="#ff6a1a" stroke-width="2" fill="none"/>
+          <path d="M48 108 Q28 132 24 168" stroke="#d4a843" stroke-width="2" fill="none"/>
+          <path d="M112 108 Q132 132 136 168" stroke="#d4a843" stroke-width="2" fill="none"/>
+          <path d="M54 88 Q40 108 28 270 Q54 276 80 275 Q106 276 132 270 Q120 108 106 88" stroke="#9b5de5" stroke-width="1.5" fill="rgba(155,93,229,0.05)" opacity="0.6"/>
+          <path d="M64 158 L56 248 L68 250 L80 210" stroke="#d4a843" stroke-width="2" fill="none"/>
+          <path d="M96 158 L104 248 L92 250 L80 210" stroke="#d4a843" stroke-width="2" fill="none"/>
+          <path d="M56 248 Q44 274 50 281 L74 281 L68 250" stroke="#ff6a1a" stroke-width="2" fill="rgba(255,106,26,0.04)"/>
+          <path d="M104 248 Q116 274 110 281 L86 281 L92 250" stroke="#ff6a1a" stroke-width="2" fill="rgba(255,106,26,0.04)"/>
+          <line x1="22" y1="155" x2="8" y2="192" stroke="#8ca3b8" stroke-width="3"/>
+          <line x1="22" y1="155" x2="8" y2="192" stroke="white" stroke-width="1" opacity="0.3"/>
+          <line x1="14" y1="168" x2="7" y2="164" stroke="#8ca3b8" stroke-width="2"/>
+          <line x1="12" y1="165" x2="18" y2="158" stroke="#8ca3b8" stroke-width="2"/>
+          <circle cx="74" cy="98" r="2.5" fill="#9b5de5" opacity="0.9"/>
+          <circle cx="82" cy="108" r="2" fill="#9b5de5" opacity="0.7"/>
+          <circle cx="90" cy="100" r="2.5" fill="#9b5de5" opacity="0.8"/>
+        </svg>
+
+        <div class="preview-controls">
+          <div class="vc-btn" title="Reset">⟲</div>
+          <div class="vc-btn" title="Zoom +">+</div>
+          <div class="vc-btn" title="Zoom -">−</div>
+          <div class="vc-btn" title="Wireframe">⬡</div>
+        </div>
+      </div>
+
+      <!-- Right: compact checkout -->
+      <div class="preview-checkout">
+        <div class="checkout-top">
+          <div class="input-label" style="margin-bottom:4px;">Dark Elf Rogue</div>
+          <div style="font-size:13px; color:var(--text-dim); font-style:italic;">Generated model · Rigged · Ready to print</div>
+        </div>
+
+        <div class="checkout-body">
+
+          <!-- Scale -->
+          <div>
+            <div class="co-section-title">D&amp;D Scale</div>
+            <div class="co-scale-row">
+              <div class="co-scale-pill">
+                <span class="pill-mm">22mm</span>
+                <span class="pill-name">Small</span>
+              </div>
+              <div class="co-scale-pill selected">
+                <span class="pill-mm">32mm</span>
+                <span class="pill-name">Medium</span>
+              </div>
+              <div class="co-scale-pill">
+                <span class="pill-mm">38mm</span>
+                <span class="pill-name">Large</span>
+              </div>
+              <div class="co-scale-pill">
+                <span class="pill-mm">45mm</span>
+                <span class="pill-name">XL</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Material -->
+          <div>
+            <div class="co-section-title">Resin</div>
+            <div class="co-mat-row">
+              <div class="co-mat-opt selected">
+                <span style="font-size:20px;">🧪</span>
+                <span class="co-mat-name">8K Standard<br><span style="font-weight:400;font-size:11px;color:var(--text-dim);">High detail · 4–6 days</span></span>
+                <span class="co-mat-price">$14.99</span>
+              </div>
+              <div class="co-mat-opt">
+                <span style="font-size:20px;">💎</span>
+                <span class="co-mat-name">8K Premium<br><span style="font-weight:400;font-size:11px;color:var(--text-dim);">Ultra detail · Display</span></span>
+                <span class="co-mat-price">$24.99</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div>
+            <div class="co-section-title">Quantity</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <div class="vc-btn" style="width:32px;height:32px;">−</div>
+              <span style="font-family:'Cinzel Decorative',serif; font-size:20px; color:var(--text); min-width:32px; text-align:center;">1</span>
+              <div class="vc-btn" style="width:32px;height:32px;">+</div>
+              <span style="font-size:12px; color:var(--text-dim); font-style:italic; margin-left:8px;">10% off for 3+</span>
+            </div>
+          </div>
+
+          <!-- Validation -->
+          <div>
+            <div class="co-section-title">Validation</div>
+            <div class="co-validation">
+              <div class="co-val-item ok">✓ Mesh watertight</div>
+              <div class="co-val-item ok">✓ Wall thickness ≥ 0.5mm</div>
+              <div class="co-val-item ok">✓ Base attached (25mm)</div>
+              <div class="co-val-item warn">⚠ Sword tip auto-thickened</div>
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="co-total-row">
+            <span class="co-total-label">Total</span>
+            <span class="co-total-price">$21.49</span>
+          </div>
+
+          <div style="font-size:11px; color:var(--text-dim); text-align:right; font-style:italic; margin-top:-8px;">incl. shipping · excl. tax</div>
+
+          <button class="btn-checkout">🔒 Pay &amp; Send to JLCPCB</button>
+
+          <button class="back-to-edit" onclick="switchToEdit()">✏ Go back — Edit 3D Model instead</button>
+
+          <div style="font-size:11px; color:var(--text-dim); text-align:center; font-style:italic; margin-top:4px;">
+            Secured by Stripe · Tracking emailed within 48hrs
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+<section class="step6">
+  <div class="section-inner">
+    <div class="section-tag">Step 06</div>
+    <h2 class="section-title">Scale, Print & <span class="gd">Ship Your Mini</span></h2>
+    <p class="section-desc">We scale to standard D&D dimensions, validate the mesh, and send to JLCPCB for resin printing.</p>
+
+    <div class="print-layout">
+      <div>
+        <div class="input-label" style="margin-bottom:16px;">Choose D&D Scale</div>
+        <div class="scale-selector">
+          <div class="scale-card">
+            <div class="scale-name">Small</div>
+            <div class="scale-mm">22mm</div>
+            <div class="scale-desc">Halfling, Gnome</div>
+          </div>
+          <div class="scale-card selected">
+            <div class="scale-name">Medium</div>
+            <div class="scale-mm">32mm</div>
+            <div class="scale-desc">Human, Elf, Tiefling</div>
+          </div>
+          <div class="scale-card">
+            <div class="scale-name">Large</div>
+            <div class="scale-mm">38mm</div>
+            <div class="scale-desc">Half-orc, Goliath</div>
+          </div>
+          <div class="scale-card">
+            <div class="scale-name">XL</div>
+            <div class="scale-mm">45mm</div>
+            <div class="scale-desc">Dragonborn, Giant</div>
+          </div>
+        </div>
+
+        <div class="input-label" style="margin-top:32px; margin-bottom:4px;">Resin Material</div>
+        <div class="material-selector">
+          <div class="mat-card selected">
+            <span class="mat-icon">🧪</span>
+            <div class="mat-info">
+              <div class="mat-name">8K Standard Resin</div>
+              <div class="mat-detail">High detail · 4–6 day print · Best value</div>
+            </div>
+            <div class="mat-price">$14.99</div>
+          </div>
+          <div class="mat-card">
+            <span class="mat-icon">💎</span>
+            <div class="mat-info">
+              <div class="mat-name">8K Premium Resin</div>
+              <div class="mat-detail">Ultra detail · Display quality</div>
+            </div>
+            <div class="mat-price">$24.99</div>
+          </div>
+        </div>
+
+        <div class="input-label" style="margin-top:28px; margin-bottom:12px;">Pre-Print Validation</div>
+        <div class="validation-list">
+          <div class="val-item ok"><span class="val-icon">✓</span> Mesh is watertight (no holes)</div>
+          <div class="val-item ok"><span class="val-icon">✓</span> Wall thickness ≥ 0.5mm throughout</div>
+          <div class="val-item ok"><span class="val-icon">✓</span> Base attached (25mm round)</div>
+          <div class="val-item warn"><span class="val-icon">⚠</span> Thin sword tip detected — auto-thickened to 0.6mm</div>
+          <div class="val-item ok"><span class="val-icon">✓</span> STL export clean — ready to send</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="print-summary">
+          <div class="input-label" style="margin-bottom:16px;">Order Summary</div>
+          <div class="summary-line"><span class="sk">Character</span><span class="sv">Dark Elf Rogue</span></div>
+          <div class="summary-line"><span class="sk">Scale</span><span class="sv">32mm (Medium)</span></div>
+          <div class="summary-line"><span class="sk">Material</span><span class="sv">8K Standard Resin</span></div>
+          <div class="summary-line"><span class="sk">Base</span><span class="sv">25mm Round ✓</span></div>
+          <div class="summary-line"><span class="sk">Quantity</span><span class="sv">1 miniature</span></div>
+          <div class="summary-line"><span class="sk">Print Partner</span><span class="sv">JLCPCB 3D Print</span></div>
+          <div class="summary-line"><span class="sk">Shipping</span><span class="sv">Standard (~10–14 days)</span></div>
+          <div class="summary-line"><span class="sk">Subtotal</span><span class="sv">$14.99</span></div>
+          <div class="summary-line"><span class="sk">Shipping</span><span class="sv">$6.50</span></div>
+          <div class="summary-total">
+            <span class="total-label">Total</span>
+            <span class="total-price">$21.49</span>
+          </div>
+
+          <div class="jlcpcb-badge">
+            <div>
+              <div class="jlcpcb-logo">JLCPCB</div>
+              <div class="jlcpcb-info">3D Print — SLA Resin, ships from Shenzhen</div>
+            </div>
+          </div>
+
+          <button class="btn-order">
+            🔒 Pay & Send to Print
+          </button>
+
+          <div style="margin-top:16px; text-align:center; font-size:12px; color:var(--text-dim); font-style:italic;">
+            Secured by Stripe · Your STL is sent directly to JLCPCB after payment<br>
+            Tracking number emailed within 48hrs of production start
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Mini<span>Forge</span></div>
+  <p class="footer-sub">From imagination to tabletop — forged in resin, shipped to your door.</p>
+</footer>
+
+<script>
+  // Zone buttons interaction
+  document.querySelectorAll('.zone-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Category tabs
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Part thumbnails
+  document.querySelectorAll('.part-thumb').forEach(thumb => {
+    thumb.addEventListener('click', () => {
+      document.querySelectorAll('.part-thumb').forEach(t => {
+        t.classList.remove('equipped');
+        t.querySelector('.equipped-dot')?.remove();
+      });
+      thumb.classList.add('equipped');
+      const dot = document.createElement('div');
+      dot.className = 'equipped-dot';
+      thumb.appendChild(dot);
+    });
+  });
+
+  // Scale cards
+  document.querySelectorAll('.scale-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.scale-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+
+  // Material cards
+  document.querySelectorAll('.mat-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.mat-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+
+  // Edit options
+  document.querySelectorAll('.edit-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.edit-option').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+    });
+  });
+
+  // Chips
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('active');
+    });
+  });
+
+  // View panels
+  document.querySelectorAll('.view-panel').forEach(panel => {
+    panel.addEventListener('click', () => {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      panel.classList.add('active');
+    });
+  });
+
+  // ── Track which path the user chose in Step 2 ──────────────────────
+  let step2Path = 'quick'; // 'quick' = Approve All, 'advanced' = Advanced Edits
+
+  // ── 4-Side View action buttons ──────────────────────────────────────
+  const btnAdvance  = document.getElementById('btnAdvanceEdits');
+  const btnApprove  = document.getElementById('btnApproveAll');
+  const btnRegen    = document.getElementById('btnRegenAll');
+  const step3El     = document.getElementById('step3Section');
+  const step3Banner = document.getElementById('step3Banner');
+
+  // Advanced Edits — reveal zone editor AND mark path
+  if (btnAdvance) {
+    btnAdvance.addEventListener('click', () => {
+      const alreadyOpen = btnAdvance.classList.contains('active-state');
+      if (!alreadyOpen) {
+        step2Path = 'advanced';
+        btnAdvance.classList.add('active-state');
+        btnAdvance.querySelector('.vab-label').textContent = 'Editing Zones ✓';
+        btnAdvance.querySelector('.vab-sub').textContent   = 'Close to go back';
+        step3El.classList.remove('hidden-zone');
+        step3El.classList.add('revealed');
+        if (step3Banner) step3Banner.classList.add('show');
+        setTimeout(() => step3El.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      } else {
+        step2Path = 'quick';
+        btnAdvance.classList.remove('active-state');
+        btnAdvance.querySelector('.vab-label').textContent = 'Advanced Edits';
+        btnAdvance.querySelector('.vab-sub').textContent   = 'Edit zones before 3D';
+        step3El.classList.remove('revealed');
+        step3El.classList.add('hidden-zone');
+        if (step3Banner) step3Banner.classList.remove('show');
+      }
+    });
+  }
+
+  // Approve All — mark quick path, scroll to Step 4
+  if (btnApprove) {
+    btnApprove.addEventListener('click', () => {
+      step2Path = 'quick';
+      btnApprove.querySelector('.vab-label').textContent = 'Approved ✓';
+      btnApprove.querySelector('.vab-sub').textContent   = 'Generating 3D…';
+      btnApprove.style.pointerEvents = 'none';
+      const step4 = document.querySelector('.step4');
+      if (step4) setTimeout(() => step4.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    });
+  }
+
+  // Regenerate All — flash each view panel briefly
+  if (btnRegen) {
+    btnRegen.addEventListener('click', () => {
+      const sub = btnRegen.querySelector('.vab-sub');
+      sub.textContent = 'Regenerating…';
+      document.querySelectorAll('.view-panel').forEach((p, i) => {
+        setTimeout(() => {
+          p.style.opacity = '0.3';
+          setTimeout(() => { p.style.opacity = '1'; }, 500);
+        }, i * 120);
+      });
+      setTimeout(() => { sub.textContent = 'Redo all 4 views'; }, 2200);
+    });
+  }
+
+  // ── Demo: Simulate generation complete ──────────────────────────────
+  const btnSimComplete = document.getElementById('btnSimulateComplete');
+  if (btnSimComplete) {
+    btnSimComplete.addEventListener('click', simulateComplete);
+  }
+
+  function simulateComplete() {
+    const fill  = document.querySelector('.progress-bar-fill');
+    const pctEl = document.querySelector('.gen-pct');
+    if (fill)  fill.style.width = '100%';
+    if (pctEl) pctEl.textContent = '100%';
+
+    document.querySelectorAll('.gen-step-item').forEach(item => {
+      item.classList.remove('active');
+      item.classList.add('done');
+      item.querySelector('.gen-step-icon').textContent = '✓';
+    });
+
+    setTimeout(() => {
+      const prog = document.getElementById('genProgress');
+      const comp = document.getElementById('genComplete');
+      if (prog) prog.classList.add('hide');
+      if (comp) comp.classList.add('show');
+
+      // Show ONLY the correct branch — never show Edit 3D on quick path
+      if (step2Path === 'advanced') {
+        document.getElementById('branchAdvanced').style.display = 'flex';
+        document.getElementById('branchQuick').style.display    = 'none';
+      } else {
+        document.getElementById('branchQuick').style.display    = 'flex';
+        document.getElementById('branchAdvanced').style.display = 'none';
+      }
+
+      comp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 600);
+  }
+
+  // ── Edit 3D Model (Advanced path only) ──────────────────────────────
+  const btnEdit3dEl = document.getElementById('btnEdit3d');
+  if (btnEdit3dEl) btnEdit3dEl.addEventListener('click', revealStep5);
+
+  // ── Preview & Order (both paths have their own button) ───────────────
+  ['btnPreviewOrderAdv', 'btnPreviewOrderQuick'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener('click', revealPreview);
+  });
+
+  // ── Back to Edits (Quick path — scrolls back to Step 2) ─────────────
+  const btnBackEdits = document.getElementById('btnBackToEdits');
+  if (btnBackEdits) {
+    btnBackEdits.addEventListener('click', () => {
+      const step2s = document.querySelector('.step2');
+      if (step2s) step2s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Reset Approve button so user can re-choose
+      const appBtnEl = document.getElementById('btnApproveAll');
+      if (appBtnEl) {
+        appBtnEl.querySelector('.vab-label').textContent = 'Approve All';
+        appBtnEl.querySelector('.vab-sub').textContent   = 'Looks good — generate 3D';
+        appBtnEl.style.pointerEvents = 'all';
+      }
+      // Reset completed state back to progress view
+      const comp = document.getElementById('genComplete');
+      const prog = document.getElementById('genProgress');
+      if (comp) comp.classList.remove('show');
+      if (prog) prog.classList.remove('hide');
+    });
+  }
+
+  function revealStep5() {
+    // Step 5 is ONLY ever shown when advanced path was chosen
+    if (step2Path !== 'advanced') return;
+    const s5   = document.getElementById('step5Section');
+    const prev = document.getElementById('stepPreviewSection');
+    const pd   = document.getElementById('previewDivider');
+    if (prev) prev.classList.remove('show');
+    if (pd)   pd.style.display = 'none';
+    if (s5) {
+      s5.classList.remove('hidden-step');
+      s5.classList.add('revealed-step');
+      setTimeout(() => s5.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }
+  }
+
+  function revealPreview() {
+    const s5   = document.getElementById('step5Section');
+    const prev = document.getElementById('stepPreviewSection');
+    const pd   = document.getElementById('previewDivider');
+    // Always hide Step 5 when going to preview
+    if (s5) { s5.classList.add('hidden-step'); s5.classList.remove('revealed-step'); }
+    if (prev) {
+      prev.classList.add('show');
+      if (pd) pd.style.display = 'block';
+      setTimeout(() => prev.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }
+  }
+
+  // ── Proceed to Order from bottom of Step 5 ──────────────────────────
+  const btnProceedEl = document.getElementById('btnProceedToOrder');
+  if (btnProceedEl) btnProceedEl.addEventListener('click', revealPreview);
+
+  // ── "Switch to Edit" link in preview quick-path banner ───────────────
+  window.switchToEdit = function() { step2Path = 'advanced'; revealStep5(); };
+
+  // ── Slow progress bar animation ─────────────────────────────────────
+  let pct = 67;
+  setInterval(() => {
+    if (pct < 98) {
+      pct = Math.min(98, pct + 0.04);
+      const fill  = document.querySelector('.progress-bar-fill');
+      const pctEl = document.querySelector('.gen-pct');
+      if (fill)  fill.style.width = pct + '%';
+      if (pctEl) pctEl.textContent = Math.floor(pct) + '%';
+    }
+  }, 200);
+
+  // ── Step 3 side-view scroller ────────────────────────────────────────
+  const track     = document.getElementById('sideviewTrack');
+  const btnScrL   = document.getElementById('scrollLeft');
+  const btnScrR   = document.getElementById('scrollRight');
+  const CARD_W    = 208; // card width + gap
+
+  if (btnScrL && track) {
+    btnScrL.addEventListener('click', () => {
+      track.scrollBy({ left: -CARD_W, behavior: 'smooth' });
+    });
+  }
+  if (btnScrR && track) {
+    btnScrR.addEventListener('click', () => {
+      track.scrollBy({ left: CARD_W, behavior: 'smooth' });
+    });
+  }
+
+  // Click card → set active
+  document.querySelectorAll('.sideview-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      // Don't activate if user clicked the re-roll button
+      if (e.target.classList.contains('sideview-reroll')) return;
+      document.querySelectorAll('.sideview-card').forEach(c => {
+        c.classList.remove('active-view');
+        const lbl = c.querySelector('.sideview-card-label span');
+        if (lbl) lbl.innerHTML = '';
+      });
+      card.classList.add('active-view');
+      const lbl = card.querySelector('.sideview-card-label span');
+      if (lbl) lbl.innerHTML = '<span style="color:var(--ember);font-size:8px;">● ACTIVE</span>';
+    });
+  });
+
+  // Re-roll button — flash that card
+  document.querySelectorAll('.sideview-reroll').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = btn.closest('.sideview-card');
+      card.style.opacity = '0.3';
+      setTimeout(() => { card.style.opacity = '1'; }, 500);
+    });
+  });
+
+  // Drag-to-scroll on the track
+  if (track) {
+    let isDown = false, startX, scrollLeft;
+    track.addEventListener('mousedown', e => {
+      isDown = true; track.style.cursor = 'grabbing';
+      startX = e.pageX - track.offsetLeft;
+      scrollLeft = track.scrollLeft;
+    });
+    track.addEventListener('mouseleave', () => { isDown = false; track.style.cursor = 'grab'; });
+    track.addEventListener('mouseup',    () => { isDown = false; track.style.cursor = 'grab'; });
+    track.addEventListener('mousemove', e => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x    = e.pageX - track.offsetLeft;
+      const walk = (x - startX) * 1.2;
+      track.scrollLeft = scrollLeft - walk;
+    });
+  }
+
+  // Co-scale pills
+  document.querySelectorAll('.co-scale-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('.co-scale-pill').forEach(x => x.classList.remove('selected'));
+      p.classList.add('selected');
+    });
+  });
+
+  // Co-material options
+  document.querySelectorAll('.co-mat-opt').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('.co-mat-opt').forEach(x => x.classList.remove('selected'));
+      p.classList.add('selected');
+    });
+  });
+
+  // Nav step indicator active on scroll
+  const sections = document.querySelectorAll('section');
+  const navSteps = document.querySelectorAll('.nav-step');
+  window.addEventListener('scroll', () => {
+    let current = 0;
+    sections.forEach((s, i) => {
+      if (window.scrollY >= s.offsetTop - 200) current = i;
+    });
+    navSteps.forEach((s, i) => {
+      s.classList.remove('active', 'done');
+      if (i < current) s.classList.add('done');
+      else if (i === current) s.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
