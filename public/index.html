@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniForge — Bring Your Character to Life</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo">MINI<span>FORGE</span></div>
+    <div class="nav-steps" id="navSteps">
+      <div class="nav-step active" data-step="1">1</div>
+      <div class="nav-step-line"></div>
+      <div class="nav-step" data-step="2">2</div>
+      <div class="nav-step-line"></div>
+      <div class="nav-step" data-step="3">3</div>
+      <div class="nav-step-line"></div>
+      <div class="nav-step" data-step="4">4</div>
+      <div class="nav-step-line"></div>
+      <div class="nav-step" data-step="5">5</div>
+      <div class="nav-step-line"></div>
+      <div class="nav-step" data-step="6">6</div>
+    </div>
+    <button class="nav-cta" id="navCTA">START</button>
+  </nav>
+
+  <!-- Step 1: Character Description -->
+  <section class="step" id="step1">
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <h1 class="hero-title">Forge Your Legend</h1>
+        <p class="hero-subtitle">Describe your D&D character and watch it come to life with AI-powered concept art and 3D models.</p>
+
+        <div class="input-section">
+          <label class="label">Character Description</label>
+          <textarea class="textarea" id="characterPrompt" placeholder="A dark elf rogue with violet eyes, obsidian leather armor with silver runes, dual curved daggers..."></textarea>
+
+          <label class="label">Style</label>
+          <div class="style-chips">
+            <button class="chip" data-style="Fantasy">⚔️ Fantasy</button>
+            <button class="chip" data-style="Gritty">🔥 Gritty</button>
+            <button class="chip" data-style="Heroic">✨ Heroic</button>
+            <button class="chip" data-style="Painterly">🎨 Painterly</button>
+            <button class="chip" data-style="Dark">🌑 Dark</button>
+          </div>
+
+          <label class="label">Reference Image (Optional)</label>
+          <div class="upload-zone" id="uploadZone">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <p>Upload reference image</p>
+            <input type="file" id="referenceImage" accept="image/*" style="display: none;">
+          </div>
+
+          <button class="btn btn-primary" id="generateBtn">⚡ Generate Concept Art</button>
+        </div>
+
+        <div class="result-area" id="step1Result" style="display: none;">
+          <div class="image-container">
+            <img id="conceptImage" src="" alt="Concept art">
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-secondary" id="approveStep1">✓ Approve</button>
+            <button class="btn btn-outline" id="refineStep1">✏ Refine</button>
+            <button class="btn btn-outline" id="regenerateStep1">↺ Regenerate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2: 4-Side Views -->
+  <section class="step" id="step2" style="display: none;">
+    <div class="container">
+      <h2>Four-Side Character Views</h2>
+      <div class="views-grid">
+        <div class="view-card" data-direction="front">
+          <div class="view-image-container">
+            <img class="view-image" src="" alt="Front view">
+            <div class="view-loading" style="display: none;">
+              <div class="spinner"></div>
+              <p>Generating front view...</p>
+            </div>
+          </div>
+          <div class="view-title">Front</div>
+          <button class="btn btn-small" data-direction="front">↺ Re-roll</button>
+        </div>
+        <div class="view-card" data-direction="back">
+          <div class="view-image-container">
+            <img class="view-image" src="" alt="Back view">
+            <div class="view-loading" style="display: none;">
+              <div class="spinner"></div>
+              <p>Generating back view...</p>
+            </div>
+          </div>
+          <div class="view-title">Back</div>
+          <button class="btn btn-small" data-direction="back">↺ Re-roll</button>
+        </div>
+        <div class="view-card" data-direction="left">
+          <div class="view-image-container">
+            <img class="view-image" src="" alt="Left view">
+            <div class="view-loading" style="display: none;">
+              <div class="spinner"></div>
+              <p>Generating left view...</p>
+            </div>
+          </div>
+          <div class="view-title">Left</div>
+          <button class="btn btn-small" data-direction="left">↺ Re-roll</button>
+        </div>
+        <div class="view-card" data-direction="right">
+          <div class="view-image-container">
+            <img class="view-image" src="" alt="Right view">
+            <div class="view-loading" style="display: none;">
+              <div class="spinner"></div>
+              <p>Generating right view...</p>
+            </div>
+          </div>
+          <div class="view-title">Right</div>
+          <button class="btn btn-small" data-direction="right">↺ Re-roll</button>
+        </div>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="approveAllViews">✓ Approve All</button>
+        <button class="btn btn-secondary" id="advancedEdits">✏ Advanced Edits</button>
+        <button class="btn btn-outline" id="regenerateAllViews">↺ Regenerate All</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3: Zone Editing -->
+  <section class="step" id="step3" style="display: none;">
+    <div class="container">
+      <h2>Zone-by-Zone Editing</h2>
+      <div class="zone-editor">
+        <div class="zone-zones">
+          <label class="label">Body Zones</label>
+          <div class="zone-buttons">
+            <button class="zone-btn" data-zone="head">👤 Head & Hair</button>
+            <button class="zone-btn" data-zone="face">😊 Face</button>
+            <button class="zone-btn" data-zone="torso">🛡️ Torso & Armor</button>
+            <button class="zone-btn" data-zone="cloak">🧥 Cloak</button>
+            <button class="zone-btn" data-zone="arms">💪 Arms & Hands</button>
+            <button class="zone-btn" data-zone="legs">🦵 Legs & Boots</button>
+            <button class="zone-btn" data-zone="weapon_right">🗡️ Weapon R</button>
+            <button class="zone-btn" data-zone="weapon_left">🗡️ Weapon L</button>
+            <button class="zone-btn" data-zone="accessories">✨ Accessories</button>
+          </div>
+        </div>
+
+        <div class="zone-image">
+          <img id="zoneImage" src="" alt="Character for editing">
+          <div class="zone-highlight" id="zoneHighlight"></div>
+        </div>
+
+        <div class="zone-options">
+          <label class="label">Edit Options</label>
+          <div class="edit-presets">
+            <button class="edit-preset">Make more ornate</button>
+            <button class="edit-preset">Add more detail</button>
+            <button class="edit-preset">Change color</button>
+            <button class="edit-preset">More magical</button>
+          </div>
+          <label class="label">Custom Instruction</label>
+          <textarea id="zoneInstruction" placeholder="Describe the change..."></textarea>
+          <button class="btn btn-primary" id="applyZoneEdit">Apply to Zone</button>
+        </div>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="approveEdits">✓ Approve Edits — Generate 3D</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 4: 3D Generation -->
+  <section class="step" id="step4" style="display: none;">
+    <div class="container">
+      <h2>3D Model Generation</h2>
+      <div class="generation-panel">
+        <div class="generation-progress">
+          <div class="progress-ring">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" class="progress-bg"></circle>
+              <circle cx="50" cy="50" r="45" class="progress-fill"></circle>
+            </svg>
+            <div class="progress-text">
+              <span id="progressPercent">0</span>%
+            </div>
+          </div>
+
+          <div class="progress-checklist">
+            <div class="checklist-item active" data-step="1">
+              <span class="check">✓</span>
+              <span>Submitting to Meshy AI</span>
+            </div>
+            <div class="checklist-item" data-step="2">
+              <span class="check">✓</span>
+              <span>Building geometry</span>
+            </div>
+            <div class="checklist-item" data-step="3">
+              <span class="check">⟳</span>
+              <span>Baking PBR textures</span>
+            </div>
+            <div class="checklist-item" data-step="4">
+              <span class="check">○</span>
+              <span>Auto-rigging skeleton</span>
+            </div>
+            <div class="checklist-item" data-step="5">
+              <span class="check">○</span>
+              <span>Finalizing GLB</span>
+            </div>
+          </div>
+
+          <button class="btn btn-outline" id="skipDemoBtn">▶ Skip to demo model</button>
+        </div>
+
+        <div class="generation-details">
+          <h3>Generation Details</h3>
+          <div class="detail-item">
+            <span class="detail-label">Status:</span>
+            <span id="generationStatus">Starting...</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Time elapsed:</span>
+            <span id="timeElapsed">0s</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Model info:</span>
+            <span id="modelInfo">Preparing...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 5: 3D Viewer & Customization -->
+  <section class="step" id="step5" style="display: none;">
+    <div class="container">
+      <h2>3D Model Viewer</h2>
+      <div class="viewer-panel">
+        <div class="three-container" id="threeContainer"></div>
+
+        <div class="customization-panel">
+          <label class="label">Weapons</label>
+          <div class="parts-grid" id="weaponsGrid"></div>
+
+          <label class="label">Helmets</label>
+          <div class="parts-grid" id="helmetsGrid"></div>
+
+          <label class="label">Shields</label>
+          <div class="parts-grid" id="shieldsGrid"></div>
+
+          <button class="btn btn-primary" id="proceedToCheckout">→ Continue to Checkout</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 6: Checkout -->
+  <section class="step" id="step6" style="display: none;">
+    <div class="container">
+      <h2>Order Summary</h2>
+      <div class="checkout-panel">
+        <div class="order-preview">
+          <h3>Your Custom Miniature</h3>
+          <div class="preview-image">
+            <img id="checkoutImage" src="" alt="Character preview">
+          </div>
+          <div class="order-details">
+            <div class="detail-item">
+              <span>Base Model:</span>
+              <span>$49.99</span>
+            </div>
+            <div class="detail-item">
+              <span>Custom Painting:</span>
+              <span>$24.99</span>
+            </div>
+            <div class="detail-item">
+              <span>Accessories:</span>
+              <span id="accessoryCost">$0.00</span>
+            </div>
+            <div class="detail-item total">
+              <span>Total:</span>
+              <span id="totalCost">$74.98</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-form">
+          <h3>Shipping & Payment</h3>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" placeholder="Enter your name">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <input type="text" placeholder="Street address">
+          </div>
+          <div class="form-group">
+            <label>City, State ZIP</label>
+            <input type="text" placeholder="City, ST 12345">
+          </div>
+
+          <button class="btn btn-primary" id="checkoutBtn">💳 Complete Purchase</button>
+          <p class="checkout-note">This is a demo. Click to see confirmation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <p id="loadingText">Asking Gemini to imagine your character...</p>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
